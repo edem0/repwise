@@ -46,12 +46,18 @@ export default function Home() {
   const [authMessage,setAuthMessage]=useState("");
   const supabase=createClient();
   useEffect(()=>{
+    if(!supabase){
+      setAuthError("A bejelentkezéshez még nincs beállítva a Supabase. A Vercel projektben add meg a NEXT_PUBLIC_SUPABASE_URL és NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY változókat, majd indíts új deploymentet.");
+      setAuthLoading(false);
+      return;
+    }
     supabase.auth.getUser().then(({data,error})=>{if(error)setAuthError(error.message);setUserEmail(data.user?.email||"");setAuthLoading(false);});
     const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{setUserEmail(session?.user?.email||"");setAuthLoading(false);});
     return ()=>subscription.unsubscribe();
-  },[]);
+  },[supabase]);
   async function submitAuth(e:React.FormEvent<HTMLFormElement>){
     e.preventDefault();setAuthBusy(true);setAuthError("");setAuthMessage("");
+    if(!supabase){setAuthError("A Supabase konfiguráció hiányzik. Ellenőrizd a Vercel környezeti változóit.");setAuthBusy(false);return;}
     try{
       if(authMode==="signup"){
         const {data,error}=await supabase.auth.signUp({email:authEmail.trim(),password:authPassword});
@@ -65,7 +71,7 @@ export default function Home() {
     }catch(err){setAuthError(err instanceof Error?err.message:"Nem sikerült a művelet. Próbáld újra.");}
     finally{setAuthBusy(false);}
   }
-  async function signOut(){await supabase.auth.signOut();setAuthPassword("");}
+  async function signOut(){if(!supabase)return;await supabase.auth.signOut();setAuthPassword("");}
   const [active, setActive] = useState("Főoldal");
   const [expanded, setExpanded] = useState<string[]>([]);
   const [saleOpen, setSaleOpen] = useState(false);

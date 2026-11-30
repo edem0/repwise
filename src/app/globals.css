@@ -42,3 +42,27 @@ h1{font-size:34px}.section-heading h2{font-size:20px}.modal-head h2{font-size:25
 @media(max-width:700px){.nav-item{font-size:15px}.breadcrumb{font-size:13px}.primary-button{font-size:12px}.muted{font-size:13px}.section-heading h2{font-size:18px}h1{font-size:30px}}
 .type-list{display:flex;flex-direction:column;gap:12px}.type-row{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:19px 21px}.type-main{flex:1;min-width:0}.type-main strong,.type-main span{display:block}.type-main span{color:#8b978e;margin-top:6px}.type-price{min-width:115px;text-align:right;color:#456c35}.inactive-type{background:#fbfcfa}.inactive-type .type-main strong{color:#68756c}
 @media(max-width:700px){.type-row{gap:10px;flex-wrap:wrap;padding:16px}.type-main{flex-basis:calc(100% - 25px)}.type-price{min-width:auto;text-align:left;flex:1}}
+
+/* Dashboard content blocks: larger footprint, more breathing room */
+.empty-registers{min-height:132px;padding:26px 25px;gap:18px;border-radius:15px}
+.empty-registers .empty-icon{width:52px;height:52px;border-radius:14px}
+.empty-registers strong{font-size:16px}
+.empty-registers p{font-size:14px;line-height:1.55;margin-top:7px}
+.empty-registers .secondary-button{padding:13px 16px;font-size:13px;gap:8px;border-radius:10px}
+.empty-sales{min-height:106px;height:auto;padding:22px 24px;gap:16px;border-radius:15px;font-size:15px}
+.empty-sales-icon{width:46px;height:46px;border-radius:13px;flex:0 0 46px}
+.dashboard-register-grid{gap:15px}
+.dashboard-register{min-height:88px;padding:21px 22px;gap:12px;border-radius:14px}
+.dashboard-register .register-color{width:12px;height:34px;border-radius:7px}
+.dashboard-register strong{font-size:15px}
+.dashboard-register b{font-size:16px}
+.section-heading{margin-bottom:16px}
+.recent-heading{margin-top:40px}
+@media(max-width:700px){
+ .empty-registers{min-height:0;padding:20px;align-items:flex-start;flex-wrap:wrap}
+ .empty-registers .secondary-button{margin-left:0;width:100%;justify-content:center}
+ .empty-sales{min-height:94px;padding:18px;font-size:14px}
+ .dashboard-register{min-height:78px;padding:17px}
+ .dashboard-register strong{font-size:14px}
+ .dashboard-register b{font-size:15px}
+}

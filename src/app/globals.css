@@ -191,3 +191,11 @@ h1{font-size:34px}.section-heading h2{font-size:20px}.modal-head h2{font-size:25
 .traffic-summary,.table-scroll,.traffic-total,.sale-total,.dashboard-register,.register-card,.type-row,.guest-card,.guest-profile-card,.empty-registers,.empty-sales,.day-amount-row{border:1px solid #e3e9e1}
 @media(max-width:900px){.log-layout{grid-template-columns:1fr}.log-day-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.log-day-list{grid-template-columns:1fr}.log-detail{padding:14px}.log-stats{grid-template-columns:1fr 1fr}.log-stat strong{font-size:17px}}
+
+
+/* Lezárt nap újranyitásának tiltó, piros visszajelzése */
+.closed-day-modal{width:min(calc(100% - 32px),470px);padding:30px;display:grid;grid-template-columns:52px 1fr;gap:12px 17px;align-items:center}
+.closed-day-icon{width:52px;height:52px;border-radius:16px;background:#fff0ee;color:#c64f48;display:grid;place-items:center}
+.closed-day-copy h2{margin:0 0 7px;font-size:21px;color:#243b2c}
+.closed-day-copy p{margin:0;color:#778279;font-size:14px;line-height:1.55}
+.closed-day-modal .modal-actions{grid-column:1/-1;margin-top:12px;justify-content:flex-end}

@@ -118,6 +118,7 @@ export default function Home() {
   useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-sales-v1",JSON.stringify(sales));},[sales,loaded]);
   useEffect(()=>{if(loaded){if(day)window.localStorage.setItem("repwise-day-v1",JSON.stringify(day));else window.localStorage.removeItem("repwise-day-v1");}},[day,loaded]);
   useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-day-history-v1",JSON.stringify(dayHistory));},[dayHistory,loaded]);
+  useEffect(()=>{if(loaded&&day?.closedAt)setDayHistory(xs=>xs.some(x=>x.dateKey===day.dateKey)?xs:[...xs,day]);},[loaded,day]);
   useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-movements-v1",JSON.stringify(movements));},[movements,loaded]);
   function closeModal(action:()=>void){setModalClosing(true);window.setTimeout(()=>{action();setModalClosing(false);},180);}
   useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(""),4000);return()=>window.clearTimeout(timer);},[toast]);

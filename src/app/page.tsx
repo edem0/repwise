@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 type CashRegister = { id: string; name: string; color: string; active: boolean };
+type SessionType = { id: string; name: string; price: number; active: boolean };
 const nav = [
   { label: "Főoldal", icon: LayoutDashboard },
   { label: "Vendégek", icon: Users },
@@ -41,11 +42,19 @@ export default function Home() {
   const [name, setName] = useState("");
   const [color, setColor] = useState(colors[0].value);
   const [error, setError] = useState("");
+  const [sessionTypes, setSessionTypes] = useState<SessionType[]>([]);
+  const [typeEditorOpen, setTypeEditorOpen] = useState(false);
+  const [editingTypeId, setEditingTypeId] = useState<string | null>(null);
+  const [typeName, setTypeName] = useState("");
+  const [typePrice, setTypePrice] = useState("");
+  const [typeError, setTypeError] = useState("");
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem("repwise-registers-v1");
       if (saved) setRegisters(JSON.parse(saved) as CashRegister[]);
+      const savedTypes = window.localStorage.getItem("repwise-session-types-v1");
+      if (savedTypes) setSessionTypes(JSON.parse(savedTypes) as SessionType[]);
     } catch { /* ignore invalid local demo data */ }
     setLoaded(true);
   }, []);
@@ -53,6 +62,10 @@ export default function Home() {
   useEffect(() => {
     if (loaded) window.localStorage.setItem("repwise-registers-v1", JSON.stringify(registers));
   }, [registers, loaded]);
+
+  useEffect(() => {
+    if (loaded) window.localStorage.setItem("repwise-session-types-v1", JSON.stringify(sessionTypes));
+  }, [sessionTypes, loaded]);
 
   function toggle(label: string) {
     setExpanded((current) => current.includes(label) ? current.filter((item) => item !== label) : [...current, label]);
@@ -80,6 +93,19 @@ export default function Home() {
   function toggleRegister(id: string) {
     setRegisters((items) => items.map((item) => item.id === id ? { ...item, active: !item.active } : item));
   }
+  function openTypeCreate() { setEditingTypeId(null); setTypeName(""); setTypePrice(""); setTypeError(""); setTypeEditorOpen(true); }
+  function openTypeEdit(item: SessionType) { setEditingTypeId(item.id); setTypeName(item.name); setTypePrice(String(item.price)); setTypeError(""); setTypeEditorOpen(true); }
+  function saveType(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const clean = typeName.trim(); const parsed = Number(typePrice.trim());
+    if (!clean) { setTypeError("Adj nevet az alkalomtípusnak."); return; }
+    if (!/^\d+$/.test(typePrice.trim()) || !Number.isSafeInteger(parsed) || parsed < 0) { setTypeError("Az ár egész szám legyen, legalább 0 Ft."); return; }
+    if (sessionTypes.some((item) => item.name.toLocaleLowerCase("hu") === clean.toLocaleLowerCase("hu") && item.id !== editingTypeId)) { setTypeError("Már létezik ilyen nevű alkalomtípus."); return; }
+    if (editingTypeId) setSessionTypes((items) => items.map((item) => item.id === editingTypeId ? { ...item, name: clean, price: parsed } : item));
+    else setSessionTypes((items) => [...items, { id: crypto.randomUUID(), name: clean, price: parsed, active: true }]);
+    setTypeEditorOpen(false);
+  }
+  function toggleType(id: string) { setSessionTypes((items) => items.map((item) => item.id === id ? { ...item, active: !item.active } : item)); }
 
   return (
     <main className="app-shell">
@@ -90,7 +116,7 @@ export default function Home() {
           {nav.map((item) => {
             const Icon = item.icon; const isExpanded = expanded.includes(item.label); const hasChildren = Boolean(item.children);
             return <div key={item.label}>
-              <button className={`nav-item ${active === item.label ? "nav-active" : ""}`} onClick={() => hasChildren ? toggle(item.label) : (setActive(item.label), setMobileNav(false))}>
+              <button className={`nav-item ${active === item.label ? "nav-active" : ""}`} onClick={() => hasChildren ? (toggle(item.label), setActive(item.label)) : (setActive(item.label), setMobileNav(false))}>
                 <Icon size={18} strokeWidth={1.9} /><span>{item.label}</span>{hasChildren && <ChevronDown className={isExpanded ? "chevron-rotated" : ""} size={16} />}
               </button>
               {hasChildren && isExpanded && <div className="subnav">{item.children?.map((child) =>
@@ -113,7 +139,21 @@ export default function Home() {
           <div className="top-actions"><button className="date-chip"><CalendarDays size={16} />2026. november 30.</button><button className="icon-button notification-button" aria-label="Értesítések"><Bell size={18} /><i /></button><button className="primary-button" onClick={() => setSaleOpen(true)}><Plus size={18} />Értékesítés</button></div>
         </header>
 
-        {active === "Kasszák" ? (
+        {active === "Bérletek" ? (
+          <div className="page-content settings-page">
+            <div className="page-heading"><div><div className="eyebrow">BEÁLLÍTÁSOK</div><h1>Bérletek</h1><p className="muted">Itt kezelheted az értékesítésnél választható alkalomtípusokat és áraikat.</p></div><button className="primary-button" onClick={openTypeCreate}><Plus size={18} />Új bérlet</button></div>
+            <div className="register-info"><div className="register-info-icon"><FileText size={19} /></div><p>A bérletek itt az alkalomtípusokat jelentik. Minden értékesítésnél egy alkalomtípus választható. A módosított ár az új értékesítésekre érvényes.</p></div>
+            <section className="register-section">
+              <div className="register-section-title"><div><h2>Aktív alkalomtípusok</h2><p className="muted">Ezek választhatók az új értékesítéseknél.</p></div><span className="count-pill">{sessionTypes.filter((t) => t.active).length} db</span></div>
+              {sessionTypes.some((t) => t.active) ? <div className="type-list">{sessionTypes.filter((t) => t.active).map((item) => <article className="type-row" key={item.id}><div className="type-main"><strong>{item.name}</strong><span>Aktív alkalomtípus</span></div><b className="type-price">{money.format(item.price)}</b><button className="text-action" onClick={() => openTypeEdit(item)}><Pencil size={14} />Szerkesztés</button><button className="icon-action" onClick={() => toggleType(item.id)} aria-label={item.name + " inaktiválása"} title="Inaktiválás"><Power size={16} /></button></article>)}</div> : <div className="register-empty"><div className="register-empty-icon"><FileText size={23} /></div><strong>Még nincs aktív alkalomtípus</strong><p>Hozd létre az elsőt az „Új bérlet” gombbal.</p><button className="secondary-button" onClick={openTypeCreate}><Plus size={15} />Első alkalomtípus létrehozása</button></div>}
+            </section>
+            <section className="register-section inactive-section">
+              <div className="register-section-title"><div><h2>Inaktív alkalomtípusok</h2><p className="muted">Ezek új értékesítésnél nem választhatók, de megmaradnak a listában.</p></div><span className="count-pill">{sessionTypes.filter((t) => !t.active).length} db</span></div>
+              {sessionTypes.some((t) => !t.active) ? <div className="type-list">{sessionTypes.filter((t) => !t.active).map((item) => <article className="type-row inactive-type" key={item.id}><div className="type-main"><strong>{item.name}</strong><span>Inaktív alkalomtípus</span></div><b className="type-price">{money.format(item.price)}</b><button className="text-action" onClick={() => openTypeEdit(item)}><Pencil size={14} />Szerkesztés</button><button className="icon-action restore-action" onClick={() => toggleType(item.id)} aria-label={item.name + " újraaktiválása"} title="Újraaktiválás"><Power size={16} /></button></article>)}</div> : <div className="inactive-empty">Nincsenek inaktív alkalomtípusok.</div>}
+            </section>
+            <footer className="page-footer"><span>Repwise <span className="footer-separator">·</span> Személyes forgalomkezelő</span><span>Egyszerűen. Átláthatóan.</span></footer>
+          </div>
+        ) : active === "Kasszák" ? (
           <div className="page-content settings-page">
             <div className="page-heading"><div><div className="eyebrow">BEÁLLÍTÁSOK</div><h1>Kasszák</h1><p className="muted">Kezeld a kasszáidat és azok megjelenését.</p></div><button className="primary-button" onClick={openCreate}><Plus size={18} />Új kassza</button></div>
             <div className="register-info"><div className="register-info-icon"><Palette size={19} /></div><p>Minden kasszához saját színt választhatsz. Az inaktivált kasszák a korábbi adatokban továbbra is láthatók maradnak.</p></div>
@@ -148,6 +188,16 @@ export default function Home() {
           </div>
         )}
       </section>
+
+      {typeEditorOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setTypeEditorOpen(false); }}>
+        <form className="sale-modal register-modal" onSubmit={saveType} role="dialog" aria-modal="true" aria-labelledby="type-modal-title">
+          <div className="modal-head"><div><span className="eyebrow">ALKALOMTÍPUS BEÁLLÍTÁSA</span><h2 id="type-modal-title">{editingTypeId ? "Alkalomtípus szerkesztése" : "Új bérlet"}</h2></div><button type="button" className="icon-button" onClick={() => setTypeEditorOpen(false)} aria-label="Bezárás"><X size={20} /></button></div>
+          <label className="field-label" htmlFor="type-name">Alkalomtípus neve</label><input id="type-name" className="text-field" autoFocus maxLength={40} placeholder="Pl. Normál, Páros, Kedvezményes" value={typeName} onChange={(e) => { setTypeName(e.target.value); setTypeError(""); }} />
+          <label className="field-label" htmlFor="type-price">Ár (Ft)</label><input id="type-price" className="text-field" inputMode="numeric" placeholder="Pl. 4000" value={typePrice} onChange={(e) => { setTypePrice(e.target.value); setTypeError(""); }} />
+          {typeError && <p className="field-error">{typeError}</p>}
+          <div className="modal-actions"><button type="button" className="cancel-button" onClick={() => setTypeEditorOpen(false)}>Mégsem</button><button type="submit" className="primary-button"><Check size={16} />{editingTypeId ? "Módosítások mentése" : "Alkalomtípus létrehozása"}</button></div>
+        </form>
+      </div>}
 
       {editorOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setEditorOpen(false); }}>
         <form className="sale-modal register-modal" onSubmit={saveRegister} role="dialog" aria-modal="true" aria-labelledby="register-modal-title">

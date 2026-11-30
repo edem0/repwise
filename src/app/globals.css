@@ -23,3 +23,22 @@
 @media(max-width:700px){.nav-item{font-size:14px}.breadcrumb{font-size:12px}.primary-button{font-size:11px}.muted{font-size:12px}.section-heading h2{font-size:16px}}
 .type-list{display:flex;flex-direction:column;gap:10px}.type-row{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px 19px}.type-main{flex:1;min-width:0}.type-main strong,.type-main span{display:block}.type-main span{color:#8b978e;margin-top:5px}.type-price{min-width:105px;text-align:right;color:#456c35}.inactive-type{background:#fbfcfa}.inactive-type .type-main strong{color:#68756c}
 @media(max-width:700px){.type-row{gap:9px;flex-wrap:wrap;padding:14px}.type-main{flex-basis:calc(100% - 25px)}.type-price{min-width:auto;text-align:left;flex:1}}
+
+/* Repwise readability pass: noticeably larger type across the whole interface */
+html,body{font-size:16px}
+.workspace-label{font-size:11px}.nav-item{font-size:15px;padding:13px 14px}.subnav-item{font-size:14px;padding:10px 11px}
+.help-card strong{font-size:12px}.help-card span{font-size:11px}.profile-copy strong{font-size:12px}.profile-copy span{font-size:11px}
+.breadcrumb{font-size:14px}.date-chip{font-size:13px;padding:10px 13px}.primary-button{font-size:14px;padding:12px 17px}
+.eyebrow{font-size:11px}.muted{font-size:14px;line-height:1.5}.status-copy span,.date-note-label{font-size:10px}
+.status-copy strong{font-size:18px}.status-action{font-size:13px}.date-note strong{font-size:15px}.date-note>span:last-child{font-size:13px}
+.section-heading h2{font-size:19px}.section-tag{font-size:10px}.empty-registers strong{font-size:15px}.empty-registers p{font-size:13px}
+.secondary-button{font-size:13px;padding:10px 13px}.empty-sales{font-size:14px}.page-footer{font-size:11px}
+.register-info p{font-size:14px;line-height:1.6}.register-section-title h2{font-size:19px}.count-pill{font-size:12px;padding:7px 11px}
+.register-status{font-size:11px}.register-card h3{font-size:18px}.register-card>p{font-size:13px;line-height:1.5}
+.text-action,.icon-action{font-size:13px}.register-empty strong{font-size:16px}.register-empty p{font-size:13px}
+.inactive-empty{font-size:14px}.field-label{font-size:14px}.text-field{font-size:15px;padding:13px 14px}.cancel-button{font-size:14px;padding:11px 15px}
+.type-main strong{font-size:17px}.type-main span{font-size:13px}.type-price{font-size:16px}
+h1{font-size:34px}.section-heading h2{font-size:20px}.modal-head h2{font-size:25px}
+@media(max-width:700px){.nav-item{font-size:15px}.breadcrumb{font-size:13px}.primary-button{font-size:12px}.muted{font-size:13px}.section-heading h2{font-size:18px}h1{font-size:30px}}
+.type-list{display:flex;flex-direction:column;gap:12px}.type-row{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:19px 21px}.type-main{flex:1;min-width:0}.type-main strong,.type-main span{display:block}.type-main span{color:#8b978e;margin-top:6px}.type-price{min-width:115px;text-align:right;color:#456c35}.inactive-type{background:#fbfcfa}.inactive-type .type-main strong{color:#68756c}
+@media(max-width:700px){.type-row{gap:10px;flex-wrap:wrap;padding:16px}.type-main{flex-basis:calc(100% - 25px)}.type-price{min-width:auto;text-align:left;flex:1}}

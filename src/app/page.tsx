@@ -103,6 +103,10 @@ export default function Home() {
   const todaySales=sales.filter(x=>x.dateKey===todayKey);
   const isDayOpen=Boolean(day&&day.dateKey===todayKey&&!day.closedAt);
   function openDayDialog(mode:"open"|"close"){
+    if(mode==="open" && day && !day.closedAt && day.dateKey!==todayKey){
+      setToast("Az előző nap még nincs lezárva. Előbb azt kell lezárnod.");
+      return;
+    }
     const values:Record<string,string>={};
     registers.filter(r=>r.active).forEach(r=>{const expected=(day?.opening[r.id]||0)+todaySales.filter(x=>x.registerId===r.id).reduce((a,x)=>a+x.price,0);values[r.id]=mode==="close"?String(expected):"";});
     setDayAmounts(values);setDayModal(mode);
@@ -110,7 +114,7 @@ export default function Home() {
   function saveDay(e:React.FormEvent<HTMLFormElement>){
     e.preventDefault();const activeRegisters=registers.filter(r=>r.active);
     if(!activeRegisters.length){setToast("Előbb hozz létre legalább egy aktív kasszát.");setDayModal(null);return;}
-    const vals:Record<string,number>={};activeRegisters.forEach(r=>{const raw=dayAmounts[r.id]?.trim();vals[r.id]=raw?Number(raw):0;});
+    const vals:Record<string,number>={};activeRegisters.forEach(r=>{const raw=dayAmounts[r.id]?.trim();const expected=(day?.opening[r.id]||0)+todaySales.filter(x=>x.registerId===r.id).reduce((a,x)=>a+x.price,0);vals[r.id]=raw?Number(raw):(dayModal==="close"?expected:0);});
     if(dayModal==="open"){setDay({dateKey:todayKey,openedAt:new Date().toISOString(),closedAt:null,opening:vals,closing:null});setToast("A nap sikeresen megnyitva!");}
     else if(day){
       if(todaySales.some(x=>!x.invoiced)){setSaleError("A nap nem zárható le, mert számlázatlan értékesítés van!");setActive("Számlázás");setDayModal(null);return;}

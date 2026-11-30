@@ -11,7 +11,8 @@ type CashRegister = { id: string; name: string; color: string; active: boolean }
 type SessionType = { id: string; name: string; price: number; active: boolean };
 type Guest = { id: string; name: string; phone: string; email: string; address: string };
 type Sale = { id:string; guestId:string; guestName:string; sessionName:string; price:number; registerId:string; registerName:string; registerColor:string; createdAt:string; dateKey:string; invoiced:boolean };
-type DayRecord = { dateKey:string; openedAt:string; closedAt:string|null; opening:Record<string,number>; closing:Record<string,number>|null };\ntype MoneyMovement = { id:string; registerId:string; registerName:string; amount:number; note:string; createdAt:string; dateKey:string };
+type DayRecord = { dateKey:string; openedAt:string; closedAt:string|null; opening:Record<string,number>; closing:Record<string,number>|null };
+type MoneyMovement = { id:string; registerId:string; registerName:string; amount:number; note:string; createdAt:string; dateKey:string };
 const nav = [
   { label: "Főoldal", icon: LayoutDashboard },
   { label: "Vendégek", icon: Users },
@@ -69,7 +70,16 @@ export default function Home() {
   const [guestEmail, setGuestEmail] = useState("");
   const [guestAddress, setGuestAddress] = useState("");
   const [guestError, setGuestError] = useState("");
-  const [selectedGuestId, setSelectedGuestId] = useState<string | null>(null);\n  const [movements,setMovements]=useState<MoneyMovement[]>([]);\n  const [movementOpen,setMovementOpen]=useState(false);\n  const [movementRegisterId,setMovementRegisterId]=useState("");\n  const [movementAmount,setMovementAmount]=useState("");\n  const [movementNote,setMovementNote]=useState("");\n  const [movementDirection,setMovementDirection]=useState<"deposit"|"withdrawal">("deposit");\n  const [movementError,setMovementError]=useState("");\n  const [editingMovementId,setEditingMovementId]=useState<string|null>(null);\n  const [trafficDate,setTrafficDate]=useState(new Date().toLocaleDateString("sv-SE"));
+  const [selectedGuestId, setSelectedGuestId] = useState<string | null>(null);
+  const [movements,setMovements]=useState<MoneyMovement[]>([]);
+  const [movementOpen,setMovementOpen]=useState(false);
+  const [movementRegisterId,setMovementRegisterId]=useState("");
+  const [movementAmount,setMovementAmount]=useState("");
+  const [movementNote,setMovementNote]=useState("");
+  const [movementDirection,setMovementDirection]=useState<"deposit"|"withdrawal">("deposit");
+  const [movementError,setMovementError]=useState("");
+  const [editingMovementId,setEditingMovementId]=useState<string|null>(null);
+  const [trafficDate,setTrafficDate]=useState(new Date().toLocaleDateString("sv-SE"));
 
   useEffect(() => {
     try {
@@ -80,7 +90,8 @@ export default function Home() {
       const savedGuests = window.localStorage.getItem("repwise-guests-v1");
       if (savedGuests) setGuests(JSON.parse(savedGuests) as Guest[]);
       const ss=window.localStorage.getItem("repwise-sales-v1"); if(ss) setSales(JSON.parse(ss) as Sale[]);
-      const sd=window.localStorage.getItem("repwise-day-v1"); if(sd) setDay(JSON.parse(sd) as DayRecord);\n      const sm=window.localStorage.getItem("repwise-movements-v1"); if(sm) setMovements(JSON.parse(sm) as MoneyMovement[]);
+      const sd=window.localStorage.getItem("repwise-day-v1"); if(sd) setDay(JSON.parse(sd) as DayRecord);
+      const sm=window.localStorage.getItem("repwise-movements-v1"); if(sm) setMovements(JSON.parse(sm) as MoneyMovement[]);
     } catch { /* ignore invalid local demo data */ }
     setLoaded(true);
   }, []);
@@ -98,9 +109,13 @@ export default function Home() {
   }, [guests, loaded]);
 
   useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-sales-v1",JSON.stringify(sales));},[sales,loaded]);
-  useEffect(()=>{if(loaded){if(day)window.localStorage.setItem("repwise-day-v1",JSON.stringify(day));else window.localStorage.removeItem("repwise-day-v1");}},[day,loaded]);\n  useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-movements-v1",JSON.stringify(movements));},[movements,loaded]);
+  useEffect(()=>{if(loaded){if(day)window.localStorage.setItem("repwise-day-v1",JSON.stringify(day));else window.localStorage.removeItem("repwise-day-v1");}},[day,loaded]);
+  useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-movements-v1",JSON.stringify(movements));},[movements,loaded]);
   const todayKey=new Date().toLocaleDateString("sv-SE");
-  const todaySales=sales.filter(x=>x.dateKey===todayKey);\n  const selectedSales=sales.filter(x=>x.dateKey===trafficDate).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));\n  const selectedMovements=movements.filter(x=>x.dateKey===trafficDate).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));\n  const movementNet=(id:string)=>movements.filter(x=>x.registerId===id&&x.dateKey===todayKey).reduce((a,x)=>a+x.amount,0);
+  const todaySales=sales.filter(x=>x.dateKey===todayKey);
+  const selectedSales=sales.filter(x=>x.dateKey===trafficDate).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  const selectedMovements=movements.filter(x=>x.dateKey===trafficDate).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  const movementNet=(id:string)=>movements.filter(x=>x.registerId===id&&x.dateKey===todayKey).reduce((a,x)=>a+x.amount,0);
   const isDayOpen=Boolean(day&&day.dateKey===todayKey&&!day.closedAt);
   function openDayDialog(mode:"open"|"close"){
     if(mode==="open" && day && !day.closedAt && day.dateKey!==todayKey){

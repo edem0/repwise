@@ -129,3 +129,19 @@ h1{font-size:34px}.section-heading h2{font-size:20px}.modal-head h2{font-size:25
 .sale-register-option.selected{box-shadow:0 5px 16px #142b1e20;border-width:2px}.sale-register-option{position:relative;overflow:hidden;transition:background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,transform .2s ease}.sale-register-option.selected svg{color:#fff}.sale-register-option.selected{transform:translateY(-1px)}
 @keyframes repwise-backdrop-in{from{opacity:0}to{opacity:1}}@keyframes repwise-modal-in{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.modal-backdrop,.modal-backdrop .sale-modal{animation:none!important;transition:none!important}}
+
+
+/* Visszafogott, balról jobbra kitöltés – a gomb tartalma nem mozdul el */
+.sale-register-option{background:linear-gradient(90deg,var(--register-color,#8bcf65) 0%,var(--register-color,#8bcf65) 0%,#fff 0%,#fff 100%)!important;transition:background .28s ease,border-color .2s ease,box-shadow .2s ease}
+.sale-register-option.selected{background:linear-gradient(90deg,var(--register-color,#8bcf65) 0%,var(--register-color,#8bcf65) 38%,#fff 38%,#fff 100%)!important;color:var(--ink)!important;border-color:var(--register-color,#8bcf65)!important;box-shadow:0 3px 12px #142b1e12;transform:none!important}
+.sale-register-option.selected svg{color:var(--register-color,#527f37)!important}
+.status-card{transition:background .22s ease,border-color .22s ease,box-shadow .22s ease}
+.status-card.status-open{background:#e8f5e4;border:1px solid #9acb8b;box-shadow:inset 4px 0 0 #3f9b51}
+.status-card.status-open .status-symbol{background:#cce9c7;color:#287a3b}
+.status-card.status-open .status-copy strong,.status-card.status-open .status-action{color:#287a3b}
+.status-card.status-closed{background:#fff0ed;border:1px solid #e8aaa2;box-shadow:inset 4px 0 0 #d34e45}
+.status-card.status-closed .status-symbol{background:#f9d7d2;color:#b63832}
+.status-card.status-closed .status-copy strong,.status-card.status-closed .status-action{color:#b63832}
+.warning-modal .confirm-icon{background:#fff4df;color:#b77922}
+@keyframes repwise-backdrop-out{to{opacity:0}}
+@keyframes repwise-modal-out{to{opacity:0;transform:translateY(8px) scale(.985)}}

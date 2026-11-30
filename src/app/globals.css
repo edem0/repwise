@@ -145,3 +145,25 @@ h1{font-size:34px}.section-heading h2{font-size:20px}.modal-head h2{font-size:25
 .warning-modal .confirm-icon{background:#fff4df;color:#b77922}
 @keyframes repwise-backdrop-out{to{opacity:0}}
 @keyframes repwise-modal-out{to{opacity:0;transform:translateY(8px) scale(.985)}}
+
+
+/* Egységes modal bezáró animáció minden dialógushoz */
+.modal-backdrop.modal-exit{animation:repwise-backdrop-out .18s ease-in both;pointer-events:none}
+.modal-backdrop.modal-exit .sale-modal{animation:repwise-modal-out .18s ease-in both}
+@keyframes repwise-backdrop-out{to{opacity:0}}
+@keyframes repwise-modal-out{to{opacity:0;transform:translateY(9px) scale(.985)}}
+/* Kiválasztott kassza: egyszerű, nyugodt jelölés */
+.sale-register-option,.sale-register-option.selected{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;transform:none!important;transition:background .16s,border-color .16s}
+.sale-register-option.selected{background:#edf6e7!important;border:2px solid #78ad4f!important}
+.sale-register-option.selected svg{color:#527f37!important}
+.warning-modal .confirm-icon,.warning-modal .warning-icon{background:#fff0ee!important;color:#c64f48!important}
+.warning-modal .confirm-icon svg{color:#c64f48!important}
+/* Előzmények olvashatóbb méretben */
+.history-table th{font-size:13px!important;padding:16px 15px!important}
+.history-table td{font-size:14px!important;padding:16px 15px!important;line-height:1.55}
+.history-table td:nth-child(3) span{font-size:14px!important}
+.history-table .history-actions button{width:40px;height:40px}
+.history-table .invoice-pill{font-size:12px;padding:7px 10px}
+.history-table{min-width:1050px}
+.repwise-toast{right:26px;bottom:26px;animation:repwise-toast-in .22s ease-out both}
+@keyframes repwise-toast-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}

@@ -155,7 +155,7 @@ export default function Home() {
     e.preventDefault();const r=registers.find(x=>x.id===movementRegisterId&&x.active);const n=Number(movementAmount.trim());
     if(!isDayOpen){setMovementError("Pénzmozgás csak nyitott napon rögzíthető.");return;}
     if(!r){setMovementError("Válassz aktív kasszát.");return;}
-    if(!/^\\d+$/.test(movementAmount.trim())||!Number.isSafeInteger(n)||n<=0){setMovementError("Adj meg pozitív egész összeget.");return;}
+    if(!/^\d+$/.test(movementAmount.trim())||!Number.isSafeInteger(n)||n<=0){setMovementError("Adj meg pozitív egész összeget.");return;}
     if(!movementNote.trim()){setMovementError("A megjegyzés kötelező.");return;}
     const now=new Date(),amount=movementDirection==="deposit"?n:-n;
     if(editingMovementId)setMovements(xs=>xs.map(x=>x.id===editingMovementId?{...x,registerId:r.id,registerName:r.name,amount,note:movementNote.trim()}:x));

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  Activity, ArrowDownLeft, ArrowUpRight, Bell, CalendarDays, ChevronDown,
-  ChevronLeft, ChevronRight, CircleHelp, Clock3, CreditCard, FileText,
-  LayoutDashboard, Menu, Plus, Search, Settings, Users, Wallet, X,
+  Activity, ArrowDownLeft, Bell, CalendarDays, ChevronDown, ChevronRight,
+  CircleHelp, Clock3, FileText, LayoutDashboard, Menu, Plus, Settings, Users,
+  Wallet, X, Pencil, Power, Check, Palette, Search,
 } from "lucide-react";
 
+type CashRegister = { id: string; name: string; color: string; active: boolean };
 const nav = [
   { label: "Főoldal", icon: LayoutDashboard },
   { label: "Vendégek", icon: Users },
@@ -16,7 +17,16 @@ const nav = [
   { label: "Napló", icon: Activity },
   { label: "Beállítások", icon: Settings, children: ["Kasszák", "Bérletek"] },
 ];
-
+const colors = [
+  { value: "#8bcf65", label: "Zöld" },
+  { value: "#62b6a2", label: "Türkiz" },
+  { value: "#6d9ee8", label: "Kék" },
+  { value: "#a58be0", label: "Lila" },
+  { value: "#e5a15d", label: "Narancs" },
+  { value: "#e47e91", label: "Rózsaszín" },
+  { value: "#d3b84e", label: "Sárga" },
+  { value: "#8d9aa2", label: "Szürke" },
+];
 const money = new Intl.NumberFormat("hu-HU", { style: "currency", currency: "HUF", maximumFractionDigits: 0 });
 
 export default function Home() {
@@ -24,46 +34,70 @@ export default function Home() {
   const [expanded, setExpanded] = useState<string[]>([]);
   const [saleOpen, setSaleOpen] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
+  const [registers, setRegisters] = useState<CashRegister[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [color, setColor] = useState(colors[0].value);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("repwise-registers-v1");
+      if (saved) setRegisters(JSON.parse(saved) as CashRegister[]);
+    } catch { /* ignore invalid local demo data */ }
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (loaded) window.localStorage.setItem("repwise-registers-v1", JSON.stringify(registers));
+  }, [registers, loaded]);
 
   function toggle(label: string) {
     setExpanded((current) => current.includes(label) ? current.filter((item) => item !== label) : [...current, label]);
+  }
+  function openCreate() {
+    setEditingId(null); setName(""); setColor(colors[0].value); setError(""); setEditorOpen(true);
+  }
+  function openEdit(item: CashRegister) {
+    setEditingId(item.id); setName(item.name); setColor(item.color); setError(""); setEditorOpen(true);
+  }
+  function saveRegister(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const clean = name.trim();
+    if (!clean) { setError("Adj nevet a kasszának."); return; }
+    if (registers.some((item) => item.name.toLocaleLowerCase("hu") === clean.toLocaleLowerCase("hu") && item.id !== editingId)) {
+      setError("Már létezik ilyen nevű kassza."); return;
+    }
+    if (editingId) {
+      setRegisters((items) => items.map((item) => item.id === editingId ? { ...item, name: clean, color } : item));
+    } else {
+      setRegisters((items) => [...items, { id: crypto.randomUUID(), name: clean, color, active: true }]);
+    }
+    setEditorOpen(false);
+  }
+  function toggleRegister(id: string) {
+    setRegisters((items) => items.map((item) => item.id === id ? { ...item, active: !item.active } : item));
   }
 
   return (
     <main className="app-shell">
       <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
-        <div className="brand">
-          <div className="brand-mark"><Activity size={23} strokeWidth={3} /></div>
-          <span>Repwise</span>
-          <button className="mobile-close icon-button" onClick={() => setMobileNav(false)} aria-label="Menü bezárása"><X size={19} /></button>
-        </div>
+        <div className="brand"><div className="brand-mark"><Activity size={23} strokeWidth={3} /></div><span>Repwise</span><button className="mobile-close icon-button" onClick={() => setMobileNav(false)} aria-label="Menü bezárása"><X size={19} /></button></div>
         <div className="workspace-label">MUNKATERÜLET</div>
         <nav className="nav-list">
           {nav.map((item) => {
-            const Icon = item.icon;
-            const isExpanded = expanded.includes(item.label);
-            const hasChildren = Boolean(item.children);
-            return (
-              <div key={item.label}>
-                <button
-                  className={`nav-item ${active === item.label ? "nav-active" : ""}`}
-                  onClick={() => hasChildren ? toggle(item.label) : (setActive(item.label), setMobileNav(false))}
-                >
-                  <Icon size={18} strokeWidth={1.9} />
-                  <span>{item.label}</span>
-                  {hasChildren && <ChevronDown className={isExpanded ? "chevron-rotated" : ""} size={16} />}
-                </button>
-                {hasChildren && isExpanded && (
-                  <div className="subnav">
-                    {item.children?.map((child) => (
-                      <button key={child} className={`subnav-item ${active === child ? "subnav-active" : ""}`} onClick={() => { setActive(child); setMobileNav(false); }}>
-                        <span className="subnav-dot" />{child}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
+            const Icon = item.icon; const isExpanded = expanded.includes(item.label); const hasChildren = Boolean(item.children);
+            return <div key={item.label}>
+              <button className={`nav-item ${active === item.label ? "nav-active" : ""}`} onClick={() => hasChildren ? toggle(item.label) : (setActive(item.label), setMobileNav(false))}>
+                <Icon size={18} strokeWidth={1.9} /><span>{item.label}</span>{hasChildren && <ChevronDown className={isExpanded ? "chevron-rotated" : ""} size={16} />}
+              </button>
+              {hasChildren && isExpanded && <div className="subnav">{item.children?.map((child) =>
+                <button key={child} className={`subnav-item ${active === child ? "subnav-active" : ""}`} onClick={() => { setActive(child); setMobileNav(false); }}>
+                  <span className="subnav-dot" />{child}
+                </button>)}</div>}
+            </div>;
           })}
         </nav>
         <div className="sidebar-bottom">
@@ -71,56 +105,61 @@ export default function Home() {
           <div className="profile-row"><div className="avatar">R</div><div className="profile-copy"><strong>Saját munkaterület</strong><span>Személyes fiók</span></div><ChevronDown size={16} /></div>
         </div>
       </aside>
-
       {mobileNav && <button className="mobile-scrim" onClick={() => setMobileNav(false)} aria-label="Menü bezárása" />}
-
       <section className="main-area">
         <header className="topbar">
           <button className="mobile-menu icon-button" onClick={() => setMobileNav(true)} aria-label="Menü megnyitása"><Menu size={21} /></button>
           <div className="breadcrumb"><span>Repwise</span><ChevronRight size={15} /><strong>{active}</strong></div>
-          <div className="top-actions">
-            <button className="date-chip"><CalendarDays size={16} />2026. november 26.</button>
-            <button className="icon-button notification-button" aria-label="Értesítések"><Bell size={18} /><i /></button>
-            <button className="primary-button" onClick={() => setSaleOpen(true)}><Plus size={18} />Értékesítés</button>
-          </div>
+          <div className="top-actions"><button className="date-chip"><CalendarDays size={16} />2026. november 30.</button><button className="icon-button notification-button" aria-label="Értesítések"><Bell size={18} /><i /></button><button className="primary-button" onClick={() => setSaleOpen(true)}><Plus size={18} />Értékesítés</button></div>
         </header>
 
-        <div className="page-content">
-          <div className="page-heading">
-            <div><div className="eyebrow">ÜDVÖZLÜNK A REPWISE-BAN</div><h1>{active}</h1><p className="muted">Lássuk, hogyan alakul a mai napod.</p></div>
-            <div className="live-clock"><span className="clock-dot" /><Clock3 size={17} /><span>22:12</span><small>HELYI IDŐ</small></div>
+        {active === "Kasszák" ? (
+          <div className="page-content settings-page">
+            <div className="page-heading"><div><div className="eyebrow">BEÁLLÍTÁSOK</div><h1>Kasszák</h1><p className="muted">Kezeld a kasszáidat és azok megjelenését.</p></div><button className="primary-button" onClick={openCreate}><Plus size={18} />Új kassza</button></div>
+            <div className="register-info"><div className="register-info-icon"><Palette size={19} /></div><p>Minden kasszához saját színt választhatsz. Az inaktivált kasszák a korábbi adatokban továbbra is láthatók maradnak.</p></div>
+            <section className="register-section">
+              <div className="register-section-title"><div><h2>Aktív kasszák</h2><p className="muted">Ezek jelennek meg az új értékesítéseknél és pénzmozgásoknál.</p></div><span className="count-pill">{registers.filter((r) => r.active).length} db</span></div>
+              {registers.some((r) => r.active) ? <div className="register-grid">{registers.filter((r) => r.active).map((item) =>
+                <article className="register-card" key={item.id}>
+                  <div className="register-card-top"><span className="register-color" style={{ background: item.color }} /><span className="register-status active-status">Aktív</span></div>
+                  <h3>{item.name}</h3><p>Értékesítések és pénzmozgások fogadására aktív kassza.</p>
+                  <div className="register-card-actions"><button className="text-action" onClick={() => openEdit(item)}><Pencil size={14} />Átnevezés / szín</button><button className="icon-action" onClick={() => toggleRegister(item.id)} title="Kassza inaktiválása" aria-label={item.name + " inaktiválása"}><Power size={16} /></button></div>
+                </article>)}</div> : <div className="register-empty"><div className="register-empty-icon"><Wallet size={23} /></div><strong>Még nincs aktív kasszád</strong><p>Hozd létre az első kasszádat az „Új kassza” gombbal.</p><button className="secondary-button" onClick={openCreate}><Plus size={15} />Első kassza létrehozása</button></div>}
+            </section>
+            <section className="register-section inactive-section">
+              <div className="register-section-title"><div><h2>Inaktív kasszák</h2><p className="muted">Ezek új tranzakcióhoz nem választhatók, de a korábbi adatokban megmaradnak.</p></div><span className="count-pill">{registers.filter((r) => !r.active).length} db</span></div>
+              {registers.some((r) => !r.active) ? <div className="register-grid">{registers.filter((r) => !r.active).map((item) =>
+                <article className="register-card inactive-card" key={item.id}>
+                  <div className="register-card-top"><span className="register-color" style={{ background: item.color }} /><span className="register-status inactive-status">Inaktív</span></div>
+                  <h3>{item.name}</h3><p>A korábbi tranzakciókban továbbra is megőrzött kassza.</p>
+                  <div className="register-card-actions"><button className="text-action" onClick={() => openEdit(item)}><Pencil size={14} />Szerkesztés</button><button className="icon-action restore-action" onClick={() => toggleRegister(item.id)} title="Kassza újraaktiválása" aria-label={item.name + " újraaktiválása"}><Power size={16} /></button></div>
+                </article>)}</div> : <div className="inactive-empty">Nincsenek inaktív kasszák.</div>}
+            </section>
+            <footer className="page-footer"><span>Repwise <span className="footer-separator">·</span> Személyes forgalomkezelő</span><span>Egyszerűen. Átláthatóan.</span></footer>
           </div>
-
-          <div className="status-strip">
-            <button className="status-card" onClick={() => alert("A napnyitás és napzárás funkciót a következő fejlesztési lépésben építjük be.")}>
-              <div className="status-symbol"><Clock3 size={21} /></div><div className="status-copy"><span>NAPI ÁLLAPOT</span><strong>Zárva</strong></div><span className="status-action">Nap megnyitása <ChevronRight size={15} /></span>
-            </button>
-            <div className="date-note"><span className="date-note-label">MAI DÁTUM</span><strong>2026. november 26., csütörtök</strong><span>A napod még csak most kezdődik.</span></div>
+        ) : (
+          <div className="page-content">
+            <div className="page-heading"><div><div className="eyebrow">ÜDVÖZLÜNK A REPWISE-BAN</div><h1>{active}</h1><p className="muted">Lássuk, hogyan alakul a mai napod.</p></div><div className="live-clock"><span className="clock-dot" /><Clock3 size={17} /><span>22:12</span><small>HELYI IDŐ</small></div></div>
+            <div className="status-strip"><button className="status-card" onClick={() => alert("A napnyitás és napzárás funkciót a következő fejlesztési lépésben építjük be.")}><div className="status-symbol"><Clock3 size={21} /></div><div className="status-copy"><span>NAPI ÁLLAPOT</span><strong>Zárva</strong></div><span className="status-action">Nap megnyitása <ChevronRight size={15} /></span></button><div className="date-note"><span className="date-note-label">MAI DÁTUM</span><strong>2026. november 30., hétfő</strong><span>A napod még csak most kezdődik.</span></div></div>
+            <div className="section-heading"><div><h2>Mai értékesítések</h2><p className="muted">Kasszánkénti napi forgalom</p></div><span className="section-tag">MAI NAP</span></div>
+            {registers.filter((r) => r.active).length ? <div className="dashboard-register-grid">{registers.filter((r) => r.active).map((r) => <div className="dashboard-register" key={r.id}><span className="register-color" style={{ background: r.color }} /><strong>{r.name}</strong><b>{money.format(0)}</b></div>)}</div> : <div className="empty-registers"><div className="empty-icon"><Wallet size={22} /></div><div><strong>Még nincsenek kasszák</strong><p>A kezdéshez hozz létre egy kasszát a Beállításokban.</p></div><button className="secondary-button" onClick={() => { setActive("Kasszák"); setExpanded(["Beállítások"]); }}>Kasszák beállítása <ChevronRight size={15} /></button></div>}
+            <div className="section-heading recent-heading"><div><h2>Legutóbbi értékesítések</h2><p className="muted">A mai nap utolsó 3 tranzakciója</p></div></div><div className="empty-sales"><div className="empty-sales-icon"><FileText size={20} /></div><span>Ma még nem történt értékesítés.</span></div>
+            <footer className="page-footer"><span>Repwise <span className="footer-separator">·</span> Személyes forgalomkezelő</span><span>Egyszerűen. Átláthatóan.</span></footer>
           </div>
-
-          <div className="section-heading"><div><h2>Mai értékesítések</h2><p className="muted">Kasszánkénti napi forgalom</p></div><span className="section-tag">MAI NAP</span></div>
-          <div className="empty-registers">
-            <div className="empty-icon"><Wallet size={22} /></div>
-            <div><strong>Még nincsenek kasszák</strong><p>A kezdéshez hozz létre egy kasszát a Beállításokban.</p></div>
-            <button className="secondary-button" onClick={() => { setActive("Kasszák"); setExpanded(["Beállítások"]); }}>Kasszák beállítása <ChevronRight size={15} /></button>
-          </div>
-
-          <div className="section-heading recent-heading"><div><h2>Legutóbbi értékesítések</h2><p className="muted">A mai nap utolsó 3 tranzakciója</p></div></div>
-          <div className="empty-sales"><div className="empty-sales-icon"><FileText size={20} /></div><span>Ma még nem történt értékesítés.</span></div>
-
-          <footer className="page-footer"><span>Repwise <span className="footer-separator">·</span> Személyes forgalomkezelő</span><span>Egyszerűen. Átláthatóan.</span></footer>
-        </div>
+        )}
       </section>
 
-      {saleOpen && (
-        <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSaleOpen(false); }}>
-          <section className="sale-modal" role="dialog" aria-modal="true" aria-labelledby="sale-title">
-            <div className="modal-head"><div><span className="eyebrow">ÚJ TRANZAKCIÓ</span><h2 id="sale-title">Értékesítés</h2></div><button className="icon-button" onClick={() => setSaleOpen(false)} aria-label="Bezárás"><X size={20} /></button></div>
-            <div className="modal-placeholder"><div className="placeholder-icon"><CreditCard size={23} /></div><strong>Hamarosan itt indíthatod az értékesítést</strong><p>A vendég-, alkalom- és kasszaválasztó mezőket a következő fejlesztési lépésben kötjük be.</p></div>
-            <button className="primary-button modal-done" onClick={() => setSaleOpen(false)}>Rendben</button>
-          </section>
-        </div>
-      )}
+      {editorOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setEditorOpen(false); }}>
+        <form className="sale-modal register-modal" onSubmit={saveRegister} role="dialog" aria-modal="true" aria-labelledby="register-modal-title">
+          <div className="modal-head"><div><span className="eyebrow">KASSZA BEÁLLÍTÁSA</span><h2 id="register-modal-title">{editingId ? "Kassza szerkesztése" : "Új kassza"}</h2></div><button type="button" className="icon-button" onClick={() => setEditorOpen(false)} aria-label="Bezárás"><X size={20} /></button></div>
+          <label className="field-label" htmlFor="register-name">Kassza neve</label><input id="register-name" className="text-field" autoFocus maxLength={40} placeholder="Pl. Készpénz, Bankkártya" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} />
+          <div className="field-label color-label">Kassza színe</div><div className="color-options">{colors.map((c) => <button type="button" key={c.value} className={`color-option ${color === c.value ? "color-selected" : ""}`} style={{ "--swatch": c.value } as React.CSSProperties} onClick={() => setColor(c.value)} aria-label={c.label} title={c.label}><span /></button>)}</div>
+          {error && <p className="field-error">{error}</p>}
+          <div className="modal-actions"><button type="button" className="cancel-button" onClick={() => setEditorOpen(false)}>Mégsem</button><button type="submit" className="primary-button"><Check size={16} />{editingId ? "Módosítások mentése" : "Kassza létrehozása"}</button></div>
+        </form>
+      </div>}
+
+      {saleOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSaleOpen(false); }}><section className="sale-modal" role="dialog" aria-modal="true" aria-labelledby="sale-title"><div className="modal-head"><div><span className="eyebrow">ÚJ TRANZAKCIÓ</span><h2 id="sale-title">Értékesítés</h2></div><button className="icon-button" onClick={() => setSaleOpen(false)} aria-label="Bezárás"><X size={20} /></button></div><div className="modal-placeholder"><div className="placeholder-icon"><Wallet size={23} /></div><strong>Az értékesítés folyamata még készül</strong><p>A vendég-, alkalom- és kasszaválasztót a következő lépésben kötjük be.</p></div><button className="primary-button modal-done" onClick={() => setSaleOpen(false)}>Rendben</button></section></div>}
     </main>
   );
 }

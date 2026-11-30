@@ -9,6 +9,7 @@ import {
 
 type CashRegister = { id: string; name: string; color: string; active: boolean };
 type SessionType = { id: string; name: string; price: number; active: boolean };
+type Guest = { id: string; name: string; phone: string; email: string; address: string };
 const nav = [
   { label: "Főoldal", icon: LayoutDashboard },
   { label: "Vendégek", icon: Users },
@@ -48,6 +49,16 @@ export default function Home() {
   const [typeName, setTypeName] = useState("");
   const [typePrice, setTypePrice] = useState("");
   const [typeError, setTypeError] = useState("");
+  const [guests, setGuests] = useState<Guest[]>([]);
+  const [guestSearch, setGuestSearch] = useState("");
+  const [guestEditorOpen, setGuestEditorOpen] = useState(false);
+  const [editingGuestId, setEditingGuestId] = useState<string | null>(null);
+  const [guestName, setGuestName] = useState("");
+  const [guestPhone, setGuestPhone] = useState("");
+  const [guestEmail, setGuestEmail] = useState("");
+  const [guestAddress, setGuestAddress] = useState("");
+  const [guestError, setGuestError] = useState("");
+  const [selectedGuestId, setSelectedGuestId] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -55,6 +66,8 @@ export default function Home() {
       if (saved) setRegisters(JSON.parse(saved) as CashRegister[]);
       const savedTypes = window.localStorage.getItem("repwise-session-types-v1");
       if (savedTypes) setSessionTypes(JSON.parse(savedTypes) as SessionType[]);
+      const savedGuests = window.localStorage.getItem("repwise-guests-v1");
+      if (savedGuests) setGuests(JSON.parse(savedGuests) as Guest[]);
     } catch { /* ignore invalid local demo data */ }
     setLoaded(true);
   }, []);
@@ -66,6 +79,26 @@ export default function Home() {
   useEffect(() => {
     if (loaded) window.localStorage.setItem("repwise-session-types-v1", JSON.stringify(sessionTypes));
   }, [sessionTypes, loaded]);
+
+  useEffect(() => {
+    if (loaded) window.localStorage.setItem("repwise-guests-v1", JSON.stringify(guests));
+  }, [guests, loaded]);
+
+  function openGuestCreate() {
+    setEditingGuestId(null); setGuestName(""); setGuestPhone(""); setGuestEmail(""); setGuestAddress(""); setGuestError(""); setGuestEditorOpen(true);
+  }
+  function openGuestEdit(item: Guest) {
+    setEditingGuestId(item.id); setGuestName(item.name); setGuestPhone(item.phone); setGuestEmail(item.email); setGuestAddress(item.address); setGuestError(""); setGuestEditorOpen(true);
+  }
+  function saveGuest(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const clean = guestName.trim();
+    if (!clean) { setGuestError("A vendég neve kötelező."); return; }
+    const data = { name: clean, phone: guestPhone.trim(), email: guestEmail.trim(), address: guestAddress.trim() };
+    if (editingGuestId) setGuests((items) => items.map((item) => item.id === editingGuestId ? { ...item, ...data } : item));
+    else setGuests((items) => [...items, { id: crypto.randomUUID(), ...data }]);
+    setGuestEditorOpen(false);
+  }
 
   function toggle(label: string) {
     setExpanded((current) => current.includes(label) ? current.filter((item) => item !== label) : [...current, label]);
@@ -139,7 +172,25 @@ export default function Home() {
           <div className="top-actions"><button className="date-chip"><CalendarDays size={16} />2026. november 30.</button><button className="icon-button notification-button" aria-label="Értesítések"><Bell size={18} /><i /></button><button className="primary-button" onClick={() => setSaleOpen(true)}><Plus size={18} />Értékesítés</button></div>
         </header>
 
-        {active === "Bérletek" ? (
+        {active === "Vendégek" ? (
+          <div className="page-content settings-page">
+            {selectedGuestId && guests.some((g) => g.id === selectedGuestId) ? (() => {
+              const guest = guests.find((g) => g.id === selectedGuestId)!;
+              return <>
+                <div className="page-heading"><div><div className="eyebrow">VENDÉG ADATLAP</div><h1>{guest.name}</h1><p className="muted">Vendégadatok és korábbi tranzakciók.</p></div><div className="guest-heading-actions"><button className="secondary-button" onClick={() => setSelectedGuestId(null)}>Vissza a vendégekhez</button><button className="primary-button" onClick={() => openGuestEdit(guest)}><Pencil size={16}/>Szerkesztés</button></div></div>
+                <section className="guest-profile-card"><div className="guest-avatar">{guest.name.slice(0,1).toLocaleUpperCase("hu")}</div><div className="guest-details"><div><span>Telefonszám</span><strong>{guest.phone || "Nincs megadva"}</strong></div><div><span>E-mail cím</span><strong>{guest.email || "Nincs megadva"}</strong></div><div><span>Lakcím</span><strong>{guest.address || "Nincs megadva"}</strong></div></div></section>
+                <div className="section-heading guest-history-heading"><div><h2>Tranzakciós előzmények</h2><p className="muted">A vendég korábbi értékesítései, időrendben.</p></div></div>
+                <div className="empty-sales guest-history-empty"><div className="empty-sales-icon"><FileText size={20}/></div><span>Ehhez a vendéghez még nem tartozik értékesítés.</span></div>
+                <footer className="page-footer"><span>Repwise <span className="footer-separator">·</span> Személyes forgalomkezelő</span><span>Egyszerűen. Átláthatóan.</span></footer>
+              </>;
+            })() : <>
+              <div className="page-heading"><div><div className="eyebrow">MUNKATERÜLET</div><h1>Vendégek</h1><p className="muted">A vendégeid adatainak áttekintése és kezelése.</p></div><button className="primary-button" onClick={openGuestCreate}><Plus size={18}/>Új vendég</button></div>
+              <div className="guest-toolbar"><div className="guest-search"><Search size={18}/><input aria-label="Keresés név alapján" placeholder="Keresés név alapján..." value={guestSearch} onChange={(e) => setGuestSearch(e.target.value)}/></div><span className="guest-count">{guests.length} vendég</span></div>
+              {guests.filter((g) => g.name.toLocaleLowerCase("hu").includes(guestSearch.trim().toLocaleLowerCase("hu"))).length ? <div className="guest-grid">{guests.filter((g) => g.name.toLocaleLowerCase("hu").includes(guestSearch.trim().toLocaleLowerCase("hu"))).map((guest) => <button className="guest-card" key={guest.id} onClick={() => setSelectedGuestId(guest.id)}><span className="guest-avatar">{guest.name.slice(0,1).toLocaleUpperCase("hu")}</span><span className="guest-card-copy"><strong>{guest.name}</strong><small>{guest.phone || "Nincs telefonszám megadva"}</small></span><ChevronRight size={18}/></button>)}</div> : <div className="guest-empty"><div className="register-empty-icon"><Users size={24}/></div><strong>{guestSearch ? "Nincs ilyen nevű vendég" : "Még nincsenek vendégeid"}</strong><p>{guestSearch ? "Próbálj másik keresőkifejezést." : "Hozd létre az első vendégedet az Új vendég gombbal."}</p>{!guestSearch && <button className="secondary-button" onClick={openGuestCreate}><Plus size={15}/>Első vendég létrehozása</button>}</div>}
+              <footer className="page-footer"><span>Repwise <span className="footer-separator">·</span> Személyes forgalomkezelő</span><span>Egyszerűen. Átláthatóan.</span></footer>
+            </>}
+          </div>
+        ) : active === "Bérletek" ? (
           <div className="page-content settings-page">
             <div className="page-heading"><div><div className="eyebrow">BEÁLLÍTÁSOK</div><h1>Bérletek</h1><p className="muted">Itt kezelheted az értékesítésnél választható alkalomtípusokat és áraikat.</p></div><button className="primary-button" onClick={openTypeCreate}><Plus size={18} />Új bérlet</button></div>
             <div className="register-info"><div className="register-info-icon"><FileText size={19} /></div><p>A bérletek itt az alkalomtípusokat jelentik. Minden értékesítésnél egy alkalomtípus választható. A módosított ár az új értékesítésekre érvényes.</p></div>
@@ -188,6 +239,18 @@ export default function Home() {
           </div>
         )}
       </section>
+
+      {guestEditorOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setGuestEditorOpen(false); }}>
+        <form className="sale-modal register-modal" onSubmit={saveGuest} role="dialog" aria-modal="true" aria-labelledby="guest-modal-title">
+          <div className="modal-head"><div><span className="eyebrow">VENDÉG ADATAI</span><h2 id="guest-modal-title">{editingGuestId ? "Vendég szerkesztése" : "Új vendég"}</h2></div><button type="button" className="icon-button" onClick={() => setGuestEditorOpen(false)} aria-label="Bezárás"><X size={20}/></button></div>
+          <label className="field-label" htmlFor="guest-name">Név *</label><input id="guest-name" className="text-field" autoFocus maxLength={100} placeholder="Vendég teljes neve" value={guestName} onChange={(e) => {setGuestName(e.target.value);setGuestError("");}}/>
+          <label className="field-label" htmlFor="guest-phone">Telefonszám</label><input id="guest-phone" className="text-field" placeholder="+36 ..." value={guestPhone} onChange={(e) => setGuestPhone(e.target.value)}/>
+          <label className="field-label" htmlFor="guest-email">E-mail cím</label><input id="guest-email" type="email" className="text-field" placeholder="nev@email.hu" value={guestEmail} onChange={(e) => setGuestEmail(e.target.value)}/>
+          <label className="field-label" htmlFor="guest-address">Lakcím</label><textarea id="guest-address" className="text-field guest-address-field" rows={2} placeholder="Lakcím (szabad szöveges)" value={guestAddress} onChange={(e) => setGuestAddress(e.target.value)}/>
+          {guestError && <p className="field-error">{guestError}</p>}
+          <div className="modal-actions"><button type="button" className="cancel-button" onClick={() => setGuestEditorOpen(false)}>Mégsem</button><button type="submit" className="primary-button"><Check size={16}/>{editingGuestId ? "Módosítások mentése" : "Vendég létrehozása"}</button></div>
+        </form>
+      </div>}
 
       {typeEditorOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setTypeEditorOpen(false); }}>
         <form className="sale-modal register-modal" onSubmit={saveType} role="dialog" aria-modal="true" aria-labelledby="type-modal-title">

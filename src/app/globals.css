@@ -66,3 +66,37 @@ h1{font-size:34px}.section-heading h2{font-size:20px}.modal-head h2{font-size:25
  .dashboard-register strong{font-size:14px}
  .dashboard-register b{font-size:15px}
 }
+
+/* Guest directory and profile */
+.guest-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:26px 0 18px}
+.guest-search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:0 14px;max-width:440px;width:100%;height:48px;color:#7e8b81}
+.guest-search input{border:0;outline:0;background:transparent;width:100%;font:inherit;font-size:14px;color:var(--ink)}
+.guest-count{font-size:13px;color:#849087;white-space:nowrap}
+.guest-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.guest-card{display:flex;align-items:center;gap:15px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:19px;color:var(--ink);cursor:pointer;transition:border-color .15s,transform .15s}
+.guest-card:hover{border-color:#b9d99d;transform:translateY(-1px)}
+.guest-avatar{width:48px;height:48px;border-radius:14px;background:#edf5e6;color:#376b2b;display:grid;place-items:center;font-size:20px;font-weight:700;flex:0 0 48px}
+.guest-card-copy{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.guest-card-copy strong{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.guest-card-copy small{font-size:13px;color:#87938a}
+.guest-card>svg{color:#8b978e}
+.guest-empty{min-height:220px;border:1px dashed #d8e0d6;background:#fff;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:10px}
+.guest-empty strong{font-size:17px}.guest-empty p{font-size:14px;color:#87938a;margin:0 0 6px}
+.guest-heading-actions{display:flex;gap:10px;align-items:center}
+.guest-profile-card{display:flex;align-items:center;gap:22px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;margin:26px 0 34px}
+.guest-profile-card .guest-avatar{width:64px;height:64px;flex-basis:64px;font-size:25px;border-radius:18px}
+.guest-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;flex:1}
+.guest-details>div{display:flex;flex-direction:column;gap:7px;min-width:0}
+.guest-details span{font-size:11px;color:#87938a;text-transform:uppercase;letter-spacing:.08em}
+.guest-details strong{font-size:14px;overflow-wrap:anywhere}
+.guest-history-heading{margin-top:0}
+.guest-history-empty{margin-top:16px}
+.guest-address-field{resize:vertical;min-height:76px;font-family:inherit}
+@media(max-width:760px){
+ .guest-grid{grid-template-columns:1fr}
+ .guest-profile-card{align-items:flex-start;padding:18px;gap:15px}
+ .guest-details{grid-template-columns:1fr;gap:14px}
+ .guest-heading-actions{flex-wrap:wrap;justify-content:flex-end}
+ .guest-toolbar{align-items:flex-start;flex-direction:column}
+ .guest-search{max-width:none}
+}

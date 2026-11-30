@@ -10,6 +10,8 @@ import {
 type CashRegister = { id: string; name: string; color: string; active: boolean };
 type SessionType = { id: string; name: string; price: number; active: boolean };
 type Guest = { id: string; name: string; phone: string; email: string; address: string };
+type Sale = { id:string; guestId:string; guestName:string; sessionName:string; price:number; registerId:string; registerName:string; registerColor:string; createdAt:string; dateKey:string; invoiced:boolean };
+type DayRecord = { dateKey:string; openedAt:string; closedAt:string|null; opening:Record<string,number>; closing:Record<string,number>|null };
 const nav = [
   { label: "Főoldal", icon: LayoutDashboard },
   { label: "Vendégek", icon: Users },
@@ -35,6 +37,15 @@ export default function Home() {
   const [active, setActive] = useState("Főoldal");
   const [expanded, setExpanded] = useState<string[]>([]);
   const [saleOpen, setSaleOpen] = useState(false);
+  const [sales,setSales]=useState<Sale[]>([]);
+  const [day,setDay]=useState<DayRecord|null>(null);
+  const [dayModal,setDayModal]=useState<"open"|"close"|null>(null);
+  const [dayAmounts,setDayAmounts]=useState<Record<string,string>>({});
+  const [saleGuestId,setSaleGuestId]=useState("");
+  const [saleTypeId,setSaleTypeId]=useState("");
+  const [saleRegisterId,setSaleRegisterId]=useState("");
+  const [toast,setToast]=useState("");
+  const [saleError,setSaleError]=useState("");
   const [mobileNav, setMobileNav] = useState(false);
   const [registers, setRegisters] = useState<CashRegister[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -68,6 +79,8 @@ export default function Home() {
       if (savedTypes) setSessionTypes(JSON.parse(savedTypes) as SessionType[]);
       const savedGuests = window.localStorage.getItem("repwise-guests-v1");
       if (savedGuests) setGuests(JSON.parse(savedGuests) as Guest[]);
+      const ss=window.localStorage.getItem("repwise-sales-v1"); if(ss) setSales(JSON.parse(ss) as Sale[]);
+      const sd=window.localStorage.getItem("repwise-day-v1"); if(sd) setDay(JSON.parse(sd) as DayRecord);
     } catch { /* ignore invalid local demo data */ }
     setLoaded(true);
   }, []);
@@ -84,6 +97,34 @@ export default function Home() {
     if (loaded) window.localStorage.setItem("repwise-guests-v1", JSON.stringify(guests));
   }, [guests, loaded]);
 
+  useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-sales-v1",JSON.stringify(sales));},[sales,loaded]);
+  useEffect(()=>{if(loaded){if(day)window.localStorage.setItem("repwise-day-v1",JSON.stringify(day));else window.localStorage.removeItem("repwise-day-v1");}},[day,loaded]);
+  const todayKey=new Date().toLocaleDateString("sv-SE");
+  const todaySales=sales.filter(x=>x.dateKey===todayKey);
+  const isDayOpen=Boolean(day&&day.dateKey===todayKey&&!day.closedAt);
+  function openDayDialog(mode:"open"|"close"){
+    const values:Record<string,string>={};
+    registers.filter(r=>r.active).forEach(r=>{const expected=(day?.opening[r.id]||0)+todaySales.filter(x=>x.registerId===r.id).reduce((a,x)=>a+x.price,0);values[r.id]=mode==="close"?String(expected):"";});
+    setDayAmounts(values);setDayModal(mode);
+  }
+  function saveDay(e:React.FormEvent<HTMLFormElement>){
+    e.preventDefault();const activeRegisters=registers.filter(r=>r.active);
+    if(!activeRegisters.length){setToast("Előbb hozz létre legalább egy aktív kasszát.");setDayModal(null);return;}
+    const vals:Record<string,number>={};activeRegisters.forEach(r=>{const raw=dayAmounts[r.id]?.trim();vals[r.id]=raw?Number(raw):0;});
+    if(dayModal==="open"){setDay({dateKey:todayKey,openedAt:new Date().toISOString(),closedAt:null,opening:vals,closing:null});setToast("A nap sikeresen megnyitva!");}
+    else if(day){
+      if(todaySales.some(x=>!x.invoiced)){setSaleError("A nap nem zárható le, mert számlázatlan értékesítés van!");setActive("Számlázás");setDayModal(null);return;}
+      const mismatch=activeRegisters.some(r=>vals[r.id]!==((day.opening[r.id]||0)+todaySales.filter(x=>x.registerId===r.id).reduce((a,x)=>a+x.price,0)));
+      setDay({...day,closedAt:new Date().toISOString(),closing:vals});setToast(mismatch?"A nap sikeresen lezárva, eltéréssel.":"A nap sikeresen lezárva!");
+    }setDayModal(null);
+  }
+  function createSale(e:React.FormEvent<HTMLFormElement>){
+    e.preventDefault();const g=guests.find(x=>x.id===saleGuestId),t=sessionTypes.find(x=>x.id===saleTypeId&&x.active),r=registers.find(x=>x.id===saleRegisterId&&x.active);
+    if(!isDayOpen||!g||!t||!r){setSaleError("Válaszd ki a vendéget, az alkalomtípust és a kasszát, és legyen nyitva a nap.");return;}
+    const now=new Date();setSales(xs=>[{id:crypto.randomUUID(),guestId:g.id,guestName:g.name,sessionName:t.name,price:t.price,registerId:r.id,registerName:r.name,registerColor:r.color,createdAt:now.toISOString(),dateKey:todayKey,invoiced:false},...xs]);
+    setSaleOpen(false);setSaleGuestId("");setSaleTypeId("");setSaleRegisterId("");setSaleError("");setToast("Sikeres értékesítés");
+  }
+  function markInvoiced(id:string){setSales(xs=>xs.map(x=>x.id===id?{...x,invoiced:true}:x));}
   function openGuestCreate() {
     setEditingGuestId(null); setGuestName(""); setGuestPhone(""); setGuestEmail(""); setGuestAddress(""); setGuestError(""); setGuestEditorOpen(true);
   }
@@ -169,10 +210,12 @@ export default function Home() {
         <header className="topbar">
           <button className="mobile-menu icon-button" onClick={() => setMobileNav(true)} aria-label="Menü megnyitása"><Menu size={21} /></button>
           <div className="breadcrumb"><span>Repwise</span><ChevronRight size={15} /><strong>{active}</strong></div>
-          <div className="top-actions"><button className="date-chip"><CalendarDays size={16} />2026. november 30.</button><button className="icon-button notification-button" aria-label="Értesítések"><Bell size={18} /><i /></button><button className="primary-button" onClick={() => setSaleOpen(true)}><Plus size={18} />Értékesítés</button></div>
+          <div className="top-actions"><button className="date-chip"><CalendarDays size={16} />2026. november 30.</button><button className="icon-button notification-button" aria-label="Értesítések"><Bell size={18} /><i /></button><button className="primary-button" onClick={() => {setSaleError("");setSaleOpen(true);}}><Plus size={18} />Értékesítés</button></div>
         </header>
 
-        {active === "Vendégek" ? (
+        {active === "Számlázás" ? (<div className="page-content settings-page"><div className="page-heading"><div><div className="eyebrow">NAPI ADMINISZTRÁCIÓ</div><h1>Számlázás</h1><p className="muted">A mai számlázatlan értékesítések.</p></div></div>{todaySales.filter(x=>!x.invoiced).length?<div className="type-list">{todaySales.filter(x=>!x.invoiced).map(x=><article className="type-row" key={x.id}><div className="type-main"><strong>{x.guestName}</strong><span>{x.sessionName} · {new Date(x.createdAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</span></div><b className="type-price">{money.format(x.price)}</b><button className="primary-button" onClick={()=>{if(window.confirm("Kiállítottad a számlát?"))markInvoiced(x.id);}}>Kiállítás</button></article>)}</div>:<div className="empty-sales"><div className="empty-sales-icon"><Check size={20}/></div><span>Ma nincs számlázatlan értékesítés.</span></div>}</div>
+        ) : active === "Forgalom" ? (<div className="page-content settings-page"><div className="page-heading"><div><div className="eyebrow">NAPI BEVÉTELEK</div><h1>Forgalom</h1><p className="muted">A mai nap értékesítései.</p></div></div>{todaySales.length?<div className="type-list">{todaySales.map(x=><article className="type-row" key={x.id}><div className="type-main"><strong>{x.guestName}</strong><span>{x.sessionName} · {new Date(x.createdAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})} · {x.registerName}</span></div><b className="type-price">{money.format(x.price)}</b><span>{x.invoiced?"Számlázva":"Számlázatlan"}</span></article>)}</div>:<div className="empty-sales"><div className="empty-sales-icon"><FileText size={20}/></div><span>Ma még nem történt értékesítés.</span></div>}</div>
+        ) : active === "Vendégek" ? (
           <div className="page-content settings-page">
             {selectedGuestId && guests.some((g) => g.id === selectedGuestId) ? (() => {
               const guest = guests.find((g) => g.id === selectedGuestId)!;
@@ -231,10 +274,10 @@ export default function Home() {
         ) : (
           <div className="page-content">
             <div className="page-heading"><div><div className="eyebrow">ÜDVÖZLÜNK A REPWISE-BAN</div><h1>{active}</h1><p className="muted">Lássuk, hogyan alakul a mai napod.</p></div><div className="live-clock"><span className="clock-dot" /><Clock3 size={17} /><span>22:12</span><small>HELYI IDŐ</small></div></div>
-            <div className="status-strip"><button className="status-card" onClick={() => alert("A napnyitás és napzárás funkciót a következő fejlesztési lépésben építjük be.")}><div className="status-symbol"><Clock3 size={21} /></div><div className="status-copy"><span>NAPI ÁLLAPOT</span><strong>Zárva</strong></div><span className="status-action">Nap megnyitása <ChevronRight size={15} /></span></button><div className="date-note"><span className="date-note-label">MAI DÁTUM</span><strong>2026. november 30., hétfő</strong><span>A napod még csak most kezdődik.</span></div></div>
+            <div className="status-strip"><button className="status-card" onClick={() => openDayDialog(isDayOpen?"close":"open")}><div className="status-symbol"><Clock3 size={21} /></div><div className="status-copy"><span>NAPI ÁLLAPOT</span><strong>{isDayOpen?"Nyitva":"Zárva"}</strong></div><span className="status-action">{isDayOpen?"Nap lezárása":"Nap megnyitása" <ChevronRight size={15} /></span></button><div className="date-note"><span className="date-note-label">MAI DÁTUM</span><strong>2026. november 30., hétfő</strong><span>A napod még csak most kezdődik.</span></div></div>
             <div className="section-heading"><div><h2>Mai értékesítések</h2><p className="muted">Kasszánkénti napi forgalom</p></div><span className="section-tag">MAI NAP</span></div>
-            {registers.filter((r) => r.active).length ? <div className="dashboard-register-grid">{registers.filter((r) => r.active).map((r) => <div className="dashboard-register" key={r.id}><span className="register-color" style={{ background: r.color }} /><strong>{r.name}</strong><b>{money.format(0)}</b></div>)}</div> : <div className="empty-registers"><div className="empty-icon"><Wallet size={22} /></div><div><strong>Még nincsenek kasszák</strong><p>A kezdéshez hozz létre egy kasszát a Beállításokban.</p></div><button className="secondary-button" onClick={() => { setActive("Kasszák"); setExpanded(["Beállítások"]); }}>Kasszák beállítása <ChevronRight size={15} /></button></div>}
-            <div className="section-heading recent-heading"><div><h2>Legutóbbi értékesítések</h2><p className="muted">A mai nap utolsó 3 tranzakciója</p></div></div><div className="empty-sales"><div className="empty-sales-icon"><FileText size={20} /></div><span>Ma még nem történt értékesítés.</span></div>
+            {registers.filter((r) => r.active).length ? <div className="dashboard-register-grid">{registers.filter((r) => r.active).map((r) => <div className="dashboard-register" key={r.id}><span className="register-color" style={{ background: r.color }} /><strong>{r.name}</strong><b>{money.format(todaySales.filter(x=>x.registerId===r.id).reduce((a,x)=>a+x.price,0))}</b></div>)}</div> : <div className="empty-registers"><div className="empty-icon"><Wallet size={22} /></div><div><strong>Még nincsenek kasszák</strong><p>A kezdéshez hozz létre egy kasszát a Beállításokban.</p></div><button className="secondary-button" onClick={() => { setActive("Kasszák"); setExpanded(["Beállítások"]); }}>Kasszák beállítása <ChevronRight size={15} /></button></div>}
+            <div className="section-heading recent-heading"><div><h2>Legutóbbi értékesítések</h2><p className="muted">A mai nap utolsó 3 tranzakciója</p></div></div>{todaySales.length?<div className="type-list">{todaySales.slice(0,3).map(x=><article className="type-row" key={x.id}><div className="type-main"><strong>{x.guestName}</strong><span>{x.sessionName} · {new Date(x.createdAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</span></div><b className="type-price">{money.format(x.price)}</b></article>)}</div>:<div className="empty-sales"><div className="empty-sales-icon"><FileText size={20}/></div><span>Ma még nem történt értékesítés.</span></div>}
             <footer className="page-footer"><span>Repwise <span className="footer-separator">·</span> Személyes forgalomkezelő</span><span>Egyszerűen. Átláthatóan.</span></footer>
           </div>
         )}
@@ -272,7 +315,9 @@ export default function Home() {
         </form>
       </div>}
 
-      {saleOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSaleOpen(false); }}><section className="sale-modal" role="dialog" aria-modal="true" aria-labelledby="sale-title"><div className="modal-head"><div><span className="eyebrow">ÚJ TRANZAKCIÓ</span><h2 id="sale-title">Értékesítés</h2></div><button className="icon-button" onClick={() => setSaleOpen(false)} aria-label="Bezárás"><X size={20} /></button></div><div className="modal-placeholder"><div className="placeholder-icon"><Wallet size={23} /></div><strong>Az értékesítés folyamata még készül</strong><p>A vendég-, alkalom- és kasszaválasztót a következő lépésben kötjük be.</p></div><button className="primary-button modal-done" onClick={() => setSaleOpen(false)}>Rendben</button></section></div>}
+      {saleOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSaleOpen(false);}}><form className="sale-modal register-modal" onSubmit={createSale} role="dialog" aria-modal="true" aria-labelledby="sale-title"><div className="modal-head"><div><span className="eyebrow">ÚJ TRANZAKCIÓ</span><h2 id="sale-title">Értékesítés</h2></div><button type="button" className="icon-button" onClick={()=>setSaleOpen(false)} aria-label="Bezárás"><X size={20}/></button></div>{!isDayOpen?<div className="register-info"><div className="register-info-icon"><Clock3 size={19}/></div><p>Értékesítéshez először nyisd meg a napot a főoldali napi állapot kártyán.</p></div>:<><label className="field-label" htmlFor="sale-g">Vendég</label><select id="sale-g" className="text-field" value={saleGuestId} onChange={e=>setSaleGuestId(e.target.value)}><option value="">Válassz vendéget...</option>{guests.map(g=><option key={g.id} value={g.id}>{g.name}{g.phone?" · "+g.phone:""}</option>)}</select><label className="field-label" htmlFor="sale-t">Alkalomtípus</label><select id="sale-t" className="text-field" value={saleTypeId} onChange={e=>setSaleTypeId(e.target.value)}><option value="">Válassz alkalomtípust...</option>{sessionTypes.filter(t=>t.active).map(t=><option key={t.id} value={t.id}>{t.name} · {money.format(t.price)}</option>)}</select><div className="field-label">Fizetés kasszája</div><div className="sale-register-options">{registers.filter(r=>r.active).map(r=><button type="button" key={r.id} className={saleRegisterId===r.id?"sale-register-option selected":"sale-register-option"} onClick={()=>setSaleRegisterId(r.id)}><span className="register-color" style={{background:r.color}}/>{r.name}{saleRegisterId===r.id&&<Check size={16}/>}</button>)}</div><div className="sale-total"><span>Fizetendő összeg</span><strong>{money.format(sessionTypes.find(t=>t.id===saleTypeId)?.price||0)}</strong></div></>}{saleError&&<p className="field-error">{saleError}</p>}<div className="modal-actions"><button type="button" className="cancel-button" onClick={()=>setSaleOpen(false)}>Mégsem</button><button type="submit" className="primary-button" disabled={!isDayOpen||!saleGuestId||!saleTypeId||!saleRegisterId}>Fizetés rögzítése</button></div></form></div>}
+      {dayModal&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setDayModal(null);}}><form className="sale-modal register-modal" onSubmit={saveDay} role="dialog" aria-modal="true" aria-labelledby="day-title"><div className="modal-head"><div><span className="eyebrow">NAPI MŰVELET</span><h2 id="day-title">{dayModal==="open"?"Napi nyitás":"Napi zárás"}</h2></div><button type="button" className="icon-button" onClick={()=>setDayModal(null)} aria-label="Bezárás"><X size={20}/></button></div><p className="muted">{dayModal==="open"?"Add meg a kasszák nyitóösszegét. Üres mező = 0 Ft.":"Add meg a záróösszegeket. Üres mező = elméleti összeg."}</p>{registers.filter(r=>r.active).map(r=><div className="day-amount-row" key={r.id}><label htmlFor={"day-"+r.id}><span className="register-color" style={{background:r.color}}/>{r.name}</label><input id={"day-"+r.id} className="text-field" inputMode="numeric" placeholder={dayModal==="open"?"0 Ft":money.format((day?.opening[r.id]||0)+todaySales.filter(x=>x.registerId===r.id).reduce((a,x)=>a+x.price,0))} value={dayAmounts[r.id]??""} onChange={e=>setDayAmounts(a=>({...a,[r.id]:e.target.value}))}/></div>)}<div className="modal-actions"><button type="button" className="cancel-button" onClick={()=>setDayModal(null)}>Mégsem</button><button type="submit" className="primary-button">{dayModal==="open"?"Nap megnyitása":"Nap lezárása"}</button></div></form></div>}
+      {toast&&<div className="repwise-toast" role="status">{toast}<button onClick={()=>setToast("")} aria-label="Bezárás"><X size={15}/></button></div>}
     </main>
   );
 }

@@ -100,3 +100,21 @@ h1{font-size:34px}.section-heading h2{font-size:20px}.modal-head h2{font-size:25
  .guest-toolbar{align-items:flex-start;flex-direction:column}
  .guest-search{max-width:none}
 }
+
+
+/* Sales, daily opening and closing */
+.sale-register-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 18px}
+.sale-register-option{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:inherit;font-weight:650;cursor:pointer}
+.sale-register-option.selected{border:2px solid #78ad4f;background:#f4faef}
+.sale-register-option .register-color{width:9px;height:26px;border-radius:6px;flex:0 0 9px}
+.sale-register-option svg{margin-left:auto;color:#527f37}
+.sale-total{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;margin:16px 0;background:#f3f7ef;border-radius:12px;color:#53634e}
+.sale-total strong{font-size:23px;color:#315d2a}
+.day-amount-row{display:flex;align-items:center;gap:16px;margin:12px 0}
+.day-amount-row label{display:flex;align-items:center;gap:10px;flex:1;font-weight:650}
+.day-amount-row .register-color{width:9px;height:27px;border-radius:6px;flex:0 0 9px}
+.day-amount-row .text-field{max-width:190px}
+.repwise-toast{position:fixed;z-index:100;right:26px;bottom:26px;display:flex;align-items:center;gap:18px;padding:16px 20px;border-radius:12px;background:#244d36;color:#fff;box-shadow:0 12px 35px #142b1e33;font-weight:650}
+.repwise-toast button{display:flex;border:0;background:transparent;color:#fff;cursor:pointer}
+.type-row .primary-button{white-space:nowrap}
+@media(max-width:600px){.day-amount-row{align-items:flex-start;flex-direction:column;gap:8px}.day-amount-row .text-field{max-width:none;width:100%}.repwise-toast{left:16px;right:16px;bottom:16px;justify-content:space-between}.sale-register-options{grid-template-columns:1fr}}

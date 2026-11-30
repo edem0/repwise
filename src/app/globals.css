@@ -167,3 +167,27 @@ h1{font-size:34px}.section-heading h2{font-size:20px}.modal-head h2{font-size:25
 .history-table{min-width:1050px}
 .repwise-toast{right:26px;bottom:26px;animation:repwise-toast-in .22s ease-out both}
 @keyframes repwise-toast-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+
+/* Fizetési mód választó: fix középre igazítás és kompaktabb méret */
+.sale-register-options{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))!important;gap:8px!important}
+.sale-register-option{flex:initial!important;min-height:48px;padding:9px 11px!important;display:flex;align-items:center;justify-content:center!important;gap:7px!important;font-size:13px!important;text-align:center!important;position:relative}
+.sale-register-option .register-color{width:7px!important;height:19px!important;flex:0 0 7px!important}
+.sale-register-option svg{position:absolute;right:9px;margin:0!important}
+.sale-register-option.selected{padding-left:11px!important;padding-right:25px!important}
+@media(max-width:700px){.sale-register-options{grid-template-columns:repeat(2,minmax(0,1fr))!important}.sale-register-option{min-width:0!important;white-space:normal!important}}
+/* Napló archívum és egységes, finoman keretezett kártyák */
+.log-layout{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:20px;align-items:start;margin-top:22px}
+.log-day-list{display:flex;flex-direction:column;gap:9px}
+.log-day-card{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:1px solid #e1e8df;border-radius:12px;padding:15px 13px;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
+.log-day-card>span{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.log-day-card strong{font-size:13px}.log-day-card small{font-size:11px;color:#87938a}.log-day-card b{font-size:12px;white-space:nowrap;color:#456c35}.log-day-card>svg{color:#91a092;flex:none}
+.log-day-card.selected{border-color:#9fc68a;background:#f6faF2;box-shadow:inset 3px 0 #78ad4f}
+.log-detail{min-width:0;background:#fff;border:1px solid #e1e8df;border-radius:14px;padding:20px}
+.log-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 26px}
+.log-stat{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #e3e9e1;border-radius:11px;padding:15px}
+.log-stat span{font-size:11px;color:#7e8b81}.log-stat strong{font-size:20px;color:#315d2a}
+.log-table-heading{margin-top:8px}
+.traffic-summary,.table-scroll,.traffic-total,.sale-total,.dashboard-register,.register-card,.type-row,.guest-card,.guest-profile-card,.empty-registers,.empty-sales,.day-amount-row{border:1px solid #e3e9e1}
+@media(max-width:900px){.log-layout{grid-template-columns:1fr}.log-day-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.log-day-list{grid-template-columns:1fr}.log-detail{padding:14px}.log-stats{grid-template-columns:1fr 1fr}.log-stat strong{font-size:17px}}

@@ -41,6 +41,8 @@ export default function Home() {
   const [sales,setSales]=useState<Sale[]>([]);
   const [editingSaleId,setEditingSaleId]=useState<string|null>(null);
   const [day,setDay]=useState<DayRecord|null>(null);
+  const [dayHistory,setDayHistory]=useState<DayRecord[]>([]);
+  const [selectedLogDate,setSelectedLogDate]=useState<string|null>(null);
   const [dayModal,setDayModal]=useState<"open"|"close"|null>(null);
   const [dayAmounts,setDayAmounts]=useState<Record<string,string>>({});
   const [saleGuestId,setSaleGuestId]=useState("");
@@ -95,6 +97,7 @@ export default function Home() {
       if (savedGuests) setGuests(JSON.parse(savedGuests) as Guest[]);
       const ss=window.localStorage.getItem("repwise-sales-v1"); if(ss) setSales(JSON.parse(ss) as Sale[]);
       const sd=window.localStorage.getItem("repwise-day-v1"); if(sd) setDay(JSON.parse(sd) as DayRecord);
+      const sh=window.localStorage.getItem("repwise-day-history-v1"); if(sh) setDayHistory(JSON.parse(sh) as DayRecord[]);
       const sm=window.localStorage.getItem("repwise-movements-v1"); if(sm) setMovements(JSON.parse(sm) as MoneyMovement[]);
     } catch { /* ignore invalid local demo data */ }
     setLoaded(true);
@@ -114,6 +117,7 @@ export default function Home() {
 
   useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-sales-v1",JSON.stringify(sales));},[sales,loaded]);
   useEffect(()=>{if(loaded){if(day)window.localStorage.setItem("repwise-day-v1",JSON.stringify(day));else window.localStorage.removeItem("repwise-day-v1");}},[day,loaded]);
+  useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-day-history-v1",JSON.stringify(dayHistory));},[dayHistory,loaded]);
   useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-movements-v1",JSON.stringify(movements));},[movements,loaded]);
   function closeModal(action:()=>void){setModalClosing(true);window.setTimeout(()=>{action();setModalClosing(false);},180);}
   useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(""),4000);return()=>window.clearTimeout(timer);},[toast]);
@@ -121,6 +125,11 @@ export default function Home() {
   const todaySales=sales.filter(x=>x.dateKey===todayKey);
   const selectedSales=sales.filter(x=>x.dateKey===trafficDate).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
   const selectedMovements=movements.filter(x=>x.dateKey===trafficDate).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  const trafficDay=dayHistory.find(x=>x.dateKey===trafficDate)||(day?.dateKey===trafficDate?day:null);
+  const logDays=[...dayHistory].sort((a,b)=>b.dateKey.localeCompare(a.dateKey));
+  const selectedLogDay=selectedLogDate?logDays.find(x=>x.dateKey===selectedLogDate)||null:null;
+  const logSales=selectedLogDate?sales.filter(x=>x.dateKey===selectedLogDate):[];
+  const logMovements=selectedLogDate?movements.filter(x=>x.dateKey===selectedLogDate):[];
   const movementNet=(id:string)=>movements.filter(x=>x.registerId===id&&x.dateKey===todayKey).reduce((a,x)=>a+x.amount,0);
   const isDayOpen=Boolean(day&&day.dateKey===todayKey&&!day.closedAt);
   function openDayDialog(mode:"open"|"close"){
@@ -141,7 +150,7 @@ export default function Home() {
     else if(day){
       if(todaySales.some(x=>!x.invoiced)){setSaleError("A nap nem zárható le, mert számlázatlan értékesítés van!");setActive("Számlázás");closeModal(()=>setDayModal(null));return;}
       const mismatch=activeRegisters.some(r=>vals[r.id]!==((day.opening[r.id]||0)+todaySales.filter(x=>x.registerId===r.id).reduce((a,x)=>a+x.price,0)+movementNet(r.id)));
-      setDay({...day,closedAt:new Date().toISOString(),closing:vals});setToast(mismatch?"A nap sikeresen lezárva, eltéréssel.":"A nap sikeresen lezárva!");
+      const closedRecord={...day,closedAt:new Date().toISOString(),closing:vals};setDay(closedRecord);setDayHistory(xs=>[...xs.filter(x=>x.dateKey!==closedRecord.dateKey),closedRecord]);setToast(mismatch?"A nap sikeresen lezárva, eltéréssel.":"A nap sikeresen lezárva!");
     }closeModal(()=>setDayModal(null));
   }
   function createSale(e:React.FormEvent<HTMLFormElement>){
@@ -262,7 +271,7 @@ export default function Home() {
           <div className="page-heading"><div><div className="eyebrow">NAPI BEVÉTELEK</div><h1>Forgalom</h1><p className="muted">Részletes értékesítési napló és kasszánkénti összesítés.</p></div></div>
           <div className="traffic-toolbar"><label className="traffic-date-label">Vizsgált nap<input type="date" className="text-field" value={trafficDate} onChange={e=>setTrafficDate(e.target.value)}/></label><div className="traffic-total"><span>Értékesítések összesen</span><strong>{money.format(selectedSales.reduce((a,x)=>a+x.price,0))}</strong></div></div>
           <section className="traffic-summary"><div className="section-heading"><div><h2>Kasszánkénti összesítő</h2><p className="muted">Nyitó, értékesítés, befizetés, kivét és záróösszeg.</p></div></div>
-            <div className="table-scroll"><table className="traffic-table"><thead><tr><th>Kassza</th><th>Nyitó</th><th>Értékesítés</th><th>Befizetés</th><th>Kivét</th><th>Elméleti záró</th><th>Tényleges záró</th></tr></thead><tbody>{registers.map(r=>{const opening=day?.dateKey===trafficDate?(day.opening[r.id]||0):0;const rs=selectedSales.filter(x=>x.registerId===r.id).reduce((a,x)=>a+x.price,0);const ms=selectedMovements.filter(x=>x.registerId===r.id);const plus=ms.filter(x=>x.amount>0).reduce((a,x)=>a+x.amount,0);const minus=ms.filter(x=>x.amount<0).reduce((a,x)=>a+Math.abs(x.amount),0);const closing=day?.dateKey===trafficDate&&day.closedAt?day.closing?.[r.id]:undefined;return <tr key={r.id}><td><span className="traffic-register"><i style={{background:r.color}}/>{r.name}{!r.active&&<small>Inaktív</small>}</span></td><td>{money.format(opening)}</td><td>{money.format(rs)}</td><td className="positive-money">{money.format(plus)}</td><td className="negative-money">{money.format(minus)}</td><td><strong>{money.format(opening+rs+plus-minus)}</strong></td><td>{closing===undefined?"—":money.format(closing)}</td></tr>})}</tbody></table></div>
+            <div className="table-scroll"><table className="traffic-table"><thead><tr><th>Kassza</th><th>Nyitó</th><th>Értékesítés</th><th>Befizetés</th><th>Kivét</th><th>Elméleti záró</th><th>Tényleges záró</th></tr></thead><tbody>{registers.map(r=>{const opening=trafficDay?.opening[r.id]||0;const rs=selectedSales.filter(x=>x.registerId===r.id).reduce((a,x)=>a+x.price,0);const ms=selectedMovements.filter(x=>x.registerId===r.id);const plus=ms.filter(x=>x.amount>0).reduce((a,x)=>a+x.amount,0);const minus=ms.filter(x=>x.amount<0).reduce((a,x)=>a+Math.abs(x.amount),0);const closing=trafficDay?.closedAt?trafficDay.closing?.[r.id]:undefined;return <tr key={r.id}><td><span className="traffic-register"><i style={{background:r.color}}/>{r.name}{!r.active&&<small>Inaktív</small>}</span></td><td>{money.format(opening)}</td><td>{money.format(rs)}</td><td className="positive-money">{money.format(plus)}</td><td className="negative-money">{money.format(minus)}</td><td><strong>{money.format(opening+rs+plus-minus)}</strong></td><td>{closing===undefined?"—":money.format(closing)}</td></tr>})}</tbody></table></div>
           </section>
           <section className="traffic-summary"><div className="section-heading"><div><h2>Értékesítések</h2><p className="muted">{selectedSales.length} tranzakció · legújabb elöl</p></div></div>
           {selectedSales.length?<div className="table-scroll"><table className="traffic-table"><thead><tr><th>Időpont</th><th>Vendég</th><th>Alkalomtípus</th><th>Kassza</th><th>Összeg</th><th>Számlázás</th></tr></thead><tbody>{selectedSales.map(x=><tr key={x.id}><td>{new Date(x.createdAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</td><td><strong>{x.guestName}</strong></td><td>{x.sessionName}</td><td>{x.registerName}</td><td><strong>{money.format(x.price)}</strong></td><td><span className={x.invoiced?"invoice-pill invoiced":"invoice-pill pending"}>{x.invoiced?"Számlázva":"Számlázatlan"}</span></td></tr>)}</tbody></table></div>:<div className="empty-sales"><div className="empty-sales-icon"><FileText size={20}/></div><span>A kiválasztott napon nem történt értékesítés.</span></div>}</section>
@@ -274,7 +283,23 @@ export default function Home() {
           {selectedMovements.length?<div className="table-scroll"><table className="traffic-table"><thead><tr><th>Időpont</th><th>Kassza</th><th>Típus</th><th>Megjegyzés</th><th>Összeg</th><th>Művelet</th></tr></thead><tbody>{selectedMovements.map(x=><tr key={x.id}><td>{new Date(x.createdAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</td><td>{x.registerName}</td><td>{x.amount>0?"Befizetés":"Kivét"}</td><td>{x.note}</td><td className={x.amount>0?"positive-money":"negative-money"}>{money.format(x.amount)}</td><td>{isDayOpen&&trafficDate===todayKey?<div className="history-actions"><button type="button" className="history-edit" onClick={()=>startMovement(x)} title="Szerkesztés" aria-label="Pénzmozgás szerkesztése"><Pencil size={17}/></button><button type="button" className="history-delete" onClick={()=>removeMovement(x.id)} title="Törlés" aria-label="Pénzmozgás törlése"><Trash2 size={17}/></button></div>:"Csak olvasható"}</td></tr>)}</tbody></table></div>:<div className="empty-sales"><div className="empty-sales-icon"><ArrowDownLeft size={20}/></div><span>Nincs rögzített pénzmozgás ezen a napon.</span></div>}
         </div>
         ) : active === "Előzmények" ? (<div className="page-content settings-page"><div className="page-heading"><div><div className="eyebrow">TRANZAKCIÓK</div><h1>Előzmények</h1><p className="muted">Az értékesítések időrendi listája.</p></div></div><div className="traffic-toolbar"><label className="traffic-date-label">Dátum szűrése<input type="date" className="text-field" value={trafficDate} onChange={e=>setTrafficDate(e.target.value)}/></label><div className="traffic-total"><span>Tranzakciók ezen a napon</span><strong>{selectedSales.length} db</strong></div></div>{selectedSales.length?<div className="table-scroll"><table className="traffic-table history-table"><thead><tr><th>Dátum, idő</th><th>Vendég</th><th>Alkalomtípus és ára</th><th>Kassza</th><th>Számlázva</th><th>Műveletek</th></tr></thead><tbody>{selectedSales.map(x=><tr key={x.id}><td>{new Date(x.createdAt).toLocaleString("hu-HU",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>{x.guestName}</td><td><strong>{x.sessionName}</strong><br/><span>{money.format(x.price)}</span></td><td><span className="traffic-register"><i style={{background:x.registerColor}}/>{x.registerName}</span></td><td><span className={x.invoiced?"invoice-pill invoiced":"invoice-pill pending"}>{x.invoiced?"Igen":"Nem"}</span></td><td><div className="history-actions"><button type="button" className="history-edit" onClick={()=>editSale(x)} title="Szerkesztés" aria-label="Tranzakció szerkesztése"><Pencil size={17}/></button><button type="button" className="history-delete" onClick={()=>deleteSale(x)} title="Törlés" aria-label="Tranzakció törlése"><Trash2 size={17}/></button></div></td></tr>)}</tbody></table></div>:<div className="empty-sales"><div className="empty-sales-icon"><FileText size={20}/></div><span>Ezen a napon még nincs tranzakció.</span></div>}</div>
-        ) : active === "Napló" ? (<div className="page-content settings-page"><div className="page-heading"><div><div className="eyebrow">ARCHÍVUM</div><h1>Napló</h1><p className="muted">A lezárt napok megtekintése.</p></div></div>{day?.closedAt?<div className="register-info"><div className="register-info-icon"><Check size={19}/></div><p>A legutóbb lezárt nap: {new Date(day.dateKey+"T12:00:00").toLocaleDateString("hu-HU")} · {new Date(day.closedAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}. A lezárt adatok csak olvashatók.</p></div>:<div className="empty-sales"><div className="empty-sales-icon"><Activity size={20}/></div><span>Még nincs lezárt nap.</span></div>}</div>
+        ) : active === "Napló" ? (<div className="page-content settings-page">
+          <div className="page-heading"><div><div className="eyebrow">ARCHÍVUM</div><h1>Napló</h1><p className="muted">Minden lezárt nap összefoglalója és részletes forgalma.</p></div></div>
+          {logDays.length?<div className="log-layout">
+            <div className="log-day-list">{logDays.map(item=><button type="button" key={item.dateKey} className={selectedLogDate===item.dateKey?"log-day-card selected":"log-day-card"} onClick={()=>setSelectedLogDate(item.dateKey)}><span><strong>{new Date(item.dateKey+"T12:00:00").toLocaleDateString("hu-HU",{year:"numeric",month:"long",day:"numeric"})}</strong><small>Nyitás {new Date(item.openedAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})} · Zárás {item.closedAt?new Date(item.closedAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"}):"—"}</small></span><b>{money.format(sales.filter(x=>x.dateKey===item.dateKey).reduce((a,x)=>a+x.price,0))}</b><ChevronRight size={18}/></button>)}</div>
+            {selectedLogDay&&<section className="log-detail">
+              <div className="section-heading"><div><h2>{new Date(selectedLogDay.dateKey+"T12:00:00").toLocaleDateString("hu-HU",{year:"numeric",month:"long",day:"numeric"})}</h2><p className="muted">Lezárt nap · csak olvasható</p></div></div>
+              <div className="log-stats">
+                <article className="log-stat"><span>Összes forgalom</span><strong>{money.format(logSales.reduce((a,x)=>a+x.price,0))}</strong></article>
+                <article className="log-stat"><span>Felhasznált alkalmak</span><strong>{logSales.length} db</strong></article>
+                <article className="log-stat"><span>Nyitás időpontja</span><strong>{new Date(selectedLogDay.openedAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</strong></article>
+                <article className="log-stat"><span>Zárás időpontja</span><strong>{selectedLogDay.closedAt?new Date(selectedLogDay.closedAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"}):"—"}</strong></article>
+              </div>
+              <div className="section-heading log-table-heading"><div><h2>Kasszánkénti forgalom</h2><p className="muted">Nyitó, értékesítés, befizetés, kivét és záróösszeg.</p></div></div>
+              <div className="table-scroll"><table className="traffic-table"><thead><tr><th>Kassza</th><th>Nyitó</th><th>Értékesítés</th><th>Befizetés</th><th>Kivét</th><th>Elméleti záró</th><th>Tényleges záró</th></tr></thead><tbody>{registers.map(r=>{const opening=selectedLogDay.opening[r.id]||0;const rs=logSales.filter(x=>x.registerId===r.id).reduce((a,x)=>a+x.price,0);const ms=logMovements.filter(x=>x.registerId===r.id);const plus=ms.filter(x=>x.amount>0).reduce((a,x)=>a+x.amount,0);const minus=ms.filter(x=>x.amount<0).reduce((a,x)=>a+Math.abs(x.amount),0);const closing=selectedLogDay.closing?.[r.id];return <tr key={r.id}><td><span className="traffic-register"><i style={{background:r.color}}/>{r.name}</span></td><td>{money.format(opening)}</td><td>{money.format(rs)}</td><td className="positive-money">{money.format(plus)}</td><td className="negative-money">{money.format(minus)}</td><td><strong>{money.format(opening+rs+plus-minus)}</strong></td><td>{closing===undefined?"—":money.format(closing)}</td></tr>})}</tbody></table></div>
+            </section>}
+          </div>:<div className="empty-sales"><div className="empty-sales-icon"><Activity size={20}/></div><span>Még nincs lezárt nap.</span></div>}
+        </div>
         ) : active === "Vendégek" ? (
           <div className="page-content settings-page">
             {selectedGuestId && guests.some((g) => g.id === selectedGuestId) ? (() => {

@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 
 export function middleware(request: NextRequest) {
   const configuredPassword = process.env.REPWISE_ACCESS_PASSWORD;
+
   if (!configuredPassword) {
     return new NextResponse("A Repwise hozzáférési jelszava nincs beállítva.", {
       status: 503,
-      headers: { "Content-Type": "text/plain; charset=utf-8" },
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
     });
   }
 
@@ -16,6 +17,7 @@ export function middleware(request: NextRequest) {
       const separator = decoded.indexOf(":");
       const username = decoded.slice(0, separator);
       const password = decoded.slice(separator + 1);
+
       if (separator > 0 && username === "repwise" && password === configuredPassword) {
         return NextResponse.next();
       }

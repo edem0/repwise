@@ -1,43 +1,37 @@
-import { createServerClient } from "@supabase/ssr";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-type CookieToSet = {
-  name: string;
-  value: string;
-  options?: {
-    domain?: string;
-    path?: string;
-    maxAge?: number;
-    expires?: Date;
-    httpOnly?: boolean;
-    secure?: boolean;
-    sameSite?: boolean | "lax" | "strict" | "none";
-    priority?: "low" | "medium" | "high";
-    partitioned?: boolean;
-  };
-};
+export function middleware(request: NextRequest) {
+  const configuredPassword = process.env.REPWISE_ACCESS_PASSWORD;
+  if (!configuredPassword) {
+    return new NextResponse("A Repwise hozzáférési jelszava nincs beállítva.", {
+      status: 503,
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
 
-export async function middleware(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const authorization = request.headers.get("authorization");
+  if (authorization?.startsWith("Basic ")) {
+    try {
+      const decoded = atob(authorization.slice(6));
+      const separator = decoded.indexOf(":");
+      const username = decoded.slice(0, separator);
+      const password = decoded.slice(separator + 1);
+      if (separator > 0 && username === "repwise" && password === configuredPassword) {
+        return NextResponse.next();
+      }
+    } catch {
+      // Invalid Basic Auth header.
+    }
+  }
 
-  // A meglévő felület Supabase-projekt beállítása előtt is elérhető marad.
-  if (!url || !key) return NextResponse.next({ request });
-
-  let response = NextResponse.next({ request });
-  const supabase = createServerClient(url, key, {
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll(cookiesToSet: CookieToSet[]) {
-        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
-        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-      },
+  return new NextResponse("A Repwise megnyitásához jelentkezz be.", {
+    status: 401,
+    headers: {
+      "WWW-Authenticate": 'Basic realm="Repwise", charset="UTF-8"',
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store",
     },
   });
-
-  await supabase.auth.getUser();
-  return response;
 }
 
 export const config = {

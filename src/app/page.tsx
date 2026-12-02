@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { createClient, getSupabaseConfigStatus } from "@/lib/supabase/client";
+import { useEffect, useState } from "react";
 import {
   Activity, ArrowDownLeft, Bell, CalendarDays, ChevronDown, ChevronRight,
   CircleHelp, Clock3, FileText, LayoutDashboard, Menu, Plus, Settings, Users,
@@ -36,47 +35,6 @@ const colors = [
 const money = new Intl.NumberFormat("hu-HU", { style: "currency", currency: "HUF", maximumFractionDigits: 0 });
 
 export default function Home() {
-  const [authLoading,setAuthLoading]=useState(true);
-  const [userEmail,setUserEmail]=useState("");
-  const [authMode,setAuthMode]=useState<"login"|"signup">("login");
-  const [authEmail,setAuthEmail]=useState("");
-  const [authPassword,setAuthPassword]=useState("");
-  const [authBusy,setAuthBusy]=useState(false);
-  const [authError,setAuthError]=useState("");
-  const [authMessage,setAuthMessage]=useState("");
-  const supabase=useMemo(()=>createClient(),[]);
-  useEffect(()=>{
-    if(!supabase){
-      const config = getSupabaseConfigStatus();
-      const missing = [
-        !config.url ? "NEXT_PUBLIC_SUPABASE_URL" : "",
-        !config.publishableKey && !config.anonKey ? "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" : "",
-      ].filter(Boolean);
-      setAuthError("A build nem kapta meg ezeket a Supabase változókat: " + missing.join(", ") + ". A Vercelben ellenőrizd a projektet és a Production környezetet, majd készíts új deploymentet.");
-      setAuthLoading(false);
-      return;
-    }
-    supabase.auth.getUser().then(({data,error})=>{if(error)setAuthError(error.message);setUserEmail(data.user?.email||"");setAuthLoading(false);});
-    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{setUserEmail(session?.user?.email||"");setAuthLoading(false);});
-    return ()=>subscription.unsubscribe();
-  },[supabase]);
-  async function submitAuth(e:React.FormEvent<HTMLFormElement>){
-    e.preventDefault();setAuthBusy(true);setAuthError("");setAuthMessage("");
-    if(!supabase){setAuthError("A Supabase konfiguráció hiányzik. Ellenőrizd a Vercel környezeti változóit.");setAuthBusy(false);return;}
-    try{
-      if(authMode==="signup"){
-        const {data,error}=await supabase.auth.signUp({email:authEmail.trim(),password:authPassword});
-        if(error)throw error;
-        if(!data.session)setAuthMessage("A regisztráció sikerült. Erősítsd meg az e-mail-címedet a postaládádba érkezett levélben, majd jelentkezz be.");
-        else setAuthMessage("Sikeres regisztráció!");
-      }else{
-        const {error}=await supabase.auth.signInWithPassword({email:authEmail.trim(),password:authPassword});
-        if(error)throw error;
-      }
-    }catch(err){setAuthError(err instanceof Error?err.message:"Nem sikerült a művelet. Próbáld újra.");}
-    finally{setAuthBusy(false);}
-  }
-  async function signOut(){if(!supabase)return;await supabase.auth.signOut();setAuthPassword("");}
   const [active, setActive] = useState("Főoldal");
   const [expanded, setExpanded] = useState<string[]>([]);
   const [saleOpen, setSaleOpen] = useState(false);
@@ -131,7 +89,6 @@ export default function Home() {
   const [modalClosing,setModalClosing]=useState(false);
 
   useEffect(() => {
-    if(!userEmail)return;
     try {
       const saved = window.localStorage.getItem("repwise-registers-v1");
       if (saved) setRegisters(JSON.parse(saved) as CashRegister[]);
@@ -145,7 +102,7 @@ export default function Home() {
       const sm=window.localStorage.getItem("repwise-movements-v1"); if(sm) setMovements(JSON.parse(sm) as MoneyMovement[]);
     } catch { /* ignore invalid local demo data */ }
     setLoaded(true);
-  }, [userEmail]);
+  }, []);
 
   useEffect(() => {
     if (loaded) window.localStorage.setItem("repwise-registers-v1", JSON.stringify(registers));
@@ -279,8 +236,6 @@ export default function Home() {
   }
   function toggleType(id: string) { setSessionTypes((items) => items.map((item) => item.id === id ? { ...item, active: !item.active } : item)); }
 
-  if(authLoading)return <main className="auth-screen"><div className="auth-card"><div className="auth-brand"><Activity size={25}/>Repwise</div><p>Fiók ellenőrzése…</p></div></main>;
-  if(!userEmail)return <main className="auth-screen"><form className="auth-card" onSubmit={submitAuth}><div className="auth-brand"><span className="auth-logo"><Activity size={24}/></span>Repwise</div><span className="eyebrow">SAJÁT MUNKATERÜLETED</span><h1>{authMode==="login"?"Üdv újra!":"Hozd létre a fiókodat"}</h1><p className="auth-subtitle">{authMode==="login"?"Jelentkezz be a Repwise használatához.":"Regisztrálj, hogy biztonságosan elérd a munkaterületed."}</p><label className="field-label" htmlFor="auth-email">E-mail-cím</label><input id="auth-email" className="text-field" type="email" autoComplete="email" required value={authEmail} onChange={e=>setAuthEmail(e.target.value)} placeholder="nev@email.hu"/><label className="field-label" htmlFor="auth-password">Jelszó</label><input id="auth-password" className="text-field" type="password" autoComplete={authMode==="login"?"current-password":"new-password"} minLength={6} required value={authPassword} onChange={e=>setAuthPassword(e.target.value)} placeholder="Legalább 6 karakter"/>{authError&&<p className="field-error">{authError}</p>}{authMessage&&<p className="auth-message">{authMessage}</p>}<button className="primary-button auth-submit" type="submit" disabled={authBusy}>{authBusy?"Folyamatban…":authMode==="login"?"Bejelentkezés":"Regisztráció"}</button><p className="auth-switch">{authMode==="login"?"Még nincs fiókod?":"Már van fiókod?"} <button type="button" onClick={()=>{setAuthMode(authMode==="login"?"signup":"login");setAuthError("");setAuthMessage("");}}>{authMode==="login"?"Regisztrálok":"Bejelentkezem"}</button></p></form></main>;
   return (
     <main className="app-shell">
       <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
@@ -302,7 +257,7 @@ export default function Home() {
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card"><div className="help-icon"><CircleHelp size={17} /></div><div><strong>Segítségre van szükséged?</strong><span>A Repwise mindig kéznél van.</span></div></div>
-          <button className="profile-row profile-logout" onClick={signOut} title="Kijelentkezés"><div className="avatar">{userEmail.slice(0,1).toUpperCase()}</div><div className="profile-copy"><strong>{userEmail}</strong><span>Kijelentkezés</span></div><Power size={16}/></button>
+          <div className="profile-row"><div className="avatar">R</div><div className="profile-copy"><strong>Saját munkaterület</strong><span>Jelszóval védve</span></div><Power size={16}/></div>
         </div>
       </aside>
       {mobileNav && <button className="mobile-scrim" onClick={() => setMobileNav(false)} aria-label="Menü bezárása" />}

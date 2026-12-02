@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, getSupabaseConfigStatus } from "@/lib/supabase/client";
 import {
   Activity, ArrowDownLeft, Bell, CalendarDays, ChevronDown, ChevronRight,
   CircleHelp, Clock3, FileText, LayoutDashboard, Menu, Plus, Settings, Users,
@@ -47,7 +47,12 @@ export default function Home() {
   const supabase=useMemo(()=>createClient(),[]);
   useEffect(()=>{
     if(!supabase){
-      setAuthError("A bejelentkezéshez még nincs beállítva a Supabase. A Vercel projektben add meg a NEXT_PUBLIC_SUPABASE_URL és NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY változókat, majd indíts új deploymentet.");
+      const config = getSupabaseConfigStatus();
+      const missing = [
+        !config.url ? "NEXT_PUBLIC_SUPABASE_URL" : "",
+        !config.publishableKey && !config.anonKey ? "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" : "",
+      ].filter(Boolean);
+      setAuthError("A build nem kapta meg ezeket a Supabase változókat: " + missing.join(", ") + ". A Vercelben ellenőrizd a projektet és a Production környezetet, majd készíts új deploymentet.");
       setAuthLoading(false);
       return;
     }

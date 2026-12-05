@@ -329,3 +329,6 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 
 /* Kassza színjelölők az egyenlegbefizetésnél */
 .movement-register-options .sale-register-option .register-color{display:inline-block;width:7px;height:19px;flex:0 0 7px;border-radius:4px;background:var(--register-color,#8bcf65)!important}
+
+/* A forgalmi szekciók körüli fölösleges külső keretek eltávolítása */
+.traffic-summary{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}

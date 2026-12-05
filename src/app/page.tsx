@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   Activity, Archive, Ban, ArrowDownLeft, Bell, CalendarDays, ChevronDown, ChevronRight,
-  Clock3, FileText, LayoutDashboard, Menu, Plus, Settings, Users,
+  CircleHelp, Clock3, FileText, LayoutDashboard, Menu, Plus, Settings, Users,
   Wallet, X, Pencil, Power, Check, Palette, Search, Trash2, History, ArrowLeft,
 } from "lucide-react";
 

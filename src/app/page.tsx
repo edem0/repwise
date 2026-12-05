@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   Activity, Archive, Ban, ArrowDownLeft, Bell, CalendarDays, ChevronDown, ChevronRight,
-  CircleHelp, Clock3, FileText, LayoutDashboard, Menu, Plus, Settings, Users,
+  Clock3, FileText, LayoutDashboard, Menu, Plus, Settings, Users,
   Wallet, X, Pencil, Power, Check, Palette, Search, Trash2, History, ArrowLeft,
 } from "lucide-react";
 
@@ -324,7 +324,6 @@ export default function Home() {
           })}
         </nav>
         <div className="sidebar-bottom">
-          <div className="help-card"><div className="help-icon"><CircleHelp size={17} /></div><div><strong>Segítségre van szükséged?</strong><span>A Repwise mindig kéznél van.</span></div></div>
           <div className="profile-row"><div className="avatar">GÁ</div><div className="profile-copy"><strong>Gyuris Ádám</strong><span>Személyi edző</span></div><Power size={16}/></div>
         </div>
       </aside>

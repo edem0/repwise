@@ -275,3 +275,24 @@ h1{font-size:34px}.section-heading h2{font-size:20px}.modal-head h2{font-size:25
 .setting-switch.is-on{background:#75ad4f}
 .setting-switch.is-on span{transform:translateX(26px)}
 @media(max-width:600px){.invoice-setting-card{padding:19px;align-items:flex-start}.invoice-setting-copy{gap:12px}.invoice-setting-copy h2{font-size:15px}.setting-switch{margin-top:5px}}
+
+/* Egységes, finom mozgásrendszer a teljes felületen */
+:root{scroll-behavior:smooth}
+button,.nav-item,.subnav-item,.guest-card,.register-card,.type-row,.dashboard-register,.status-card,.traffic-table tbody tr,.log-day-card,.icon-button,.secondary-button,.primary-button,.text-action,.icon-action{transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .2s ease,transform .2s ease,opacity .18s ease}
+button:not(:disabled):active{transform:translateY(1px) scale(.99)}
+.nav-item:hover,.subnav-item:hover{transform:translateX(2px)}
+.guest-card:hover,.register-card:hover,.dashboard-register:hover,.log-day-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px #183d2810}
+.type-row{animation:repwise-row-in .28s ease both}
+.page-content{animation:repwise-page-in .28s ease both}
+.section-heading{animation:repwise-page-in .32s ease both}
+.live-clock{min-width:160px;gap:12px;padding:13px 17px;border-radius:14px;background:#fff;border:1px solid #e3e9e1;box-shadow:0 3px 14px #183d2808}
+.live-clock>span:not(.clock-dot){font-size:23px;font-weight:800;letter-spacing:.035em;font-variant-numeric:tabular-nums;color:#244b32}
+.live-clock svg{width:20px;height:20px}
+.live-clock small{display:none}
+.clock-dot{width:8px;height:8px;border-radius:50%;background:#79b64f;box-shadow:0 0 0 4px #79b64f20;animation:repwise-clock-pulse 2s ease-in-out infinite}
+.modal-backdrop{will-change:opacity}
+.modal-backdrop .sale-modal{will-change:transform,opacity}
+@keyframes repwise-page-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes repwise-row-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes repwise-clock-pulse{0%,100%{box-shadow:0 0 0 3px #79b64f20}50%{box-shadow:0 0 0 6px #79b64f12}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

@@ -313,7 +313,7 @@ export default function Home() {
           {nav.map((item) => {
             const Icon = item.icon; const isExpanded = expanded.includes(item.label); const hasChildren = Boolean(item.children);
             return <div key={item.label}>
-              <button className={`nav-item ${active === item.label ? "nav-active" : ""}`} onClick={() => hasChildren ? (toggle(item.label), setMobileNav(false)) : (setActive(item.label), setMobileNav(false))}>
+              <button className={`nav-item ${active === item.label ? "nav-active" : ""}`} onClick={() => hasChildren ? toggle(item.label) : (setActive(item.label), setMobileNav(false))}>
                 <Icon size={18} strokeWidth={1.9} /><span>{item.label}</span>{hasChildren && <ChevronDown className={isExpanded ? "chevron-rotated" : ""} size={16} />}
               </button>
               {hasChildren && isExpanded && <div className="subnav">{item.children?.map((child) =>

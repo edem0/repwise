@@ -217,3 +217,13 @@ h1{font-size:34px}.section-heading h2{font-size:20px}.modal-head h2{font-size:25
 .profile-logout:hover{background:#ffffff12}
 .profile-copy{min-width:0}.profile-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
 @media(max-width:520px){.auth-card{padding:27px 22px}}
+
+/* Grafikus, egyjelszavas belépő */
+.auth-password-wrap{display:flex;align-items:center;gap:10px;border:1px solid #dfe7dd;border-radius:10px;padding:0 12px;color:#7c8b7e;background:#fff;transition:border-color .15s,box-shadow .15s}
+.auth-password-wrap:focus-within{border-color:#9fc875;box-shadow:0 0 0 3px #edf6e5}
+.auth-password-wrap .text-field{border:0;box-shadow:none!important;padding:14px 0;min-width:0;flex:1}
+.auth-password-wrap .text-field:focus{outline:0}
+.auth-visibility{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#7b897d}
+.auth-visibility:hover{background:#f1f5ee;color:#315d2a}
+.auth-error{padding:12px 14px;border:1px solid #f1d0ca;border-radius:10px;background:#fff3f1;color:#b3483e;font-size:13px;line-height:1.5}
+.auth-submit:disabled{opacity:.65;cursor:wait;transform:none}

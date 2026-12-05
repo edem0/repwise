@@ -188,7 +188,7 @@ h1{font-size:34px}.section-heading h2{font-size:20px}.modal-head h2{font-size:25
 .log-stat{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #e3e9e1;border-radius:11px;padding:15px}
 .log-stat span{font-size:11px;color:#7e8b81}.log-stat strong{font-size:20px;color:#315d2a}
 .log-table-heading{margin-top:8px}
-.traffic-summary,.table-scroll,.traffic-total,.sale-total,.dashboard-register,.register-card,.type-row,.guest-card,.guest-profile-card,.empty-registers,.empty-sales,.day-amount-row{border:1px solid #e3e9e1}
+.traffic-summary,.table-scroll,.traffic-total,.sale-total,.dashboard-register,.register-card,.type-row,.guest-card,.guest-profile-card,.empty-registers,.empty-sales{border:1px solid #e3e9e1}
 @media(max-width:900px){.log-layout{grid-template-columns:1fr}.log-day-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.log-day-list{grid-template-columns:1fr}.log-detail{padding:14px}.log-stats{grid-template-columns:1fr 1fr}.log-stat strong{font-size:17px}}
 

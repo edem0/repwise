@@ -128,6 +128,7 @@ export default function Home() {
   function closeModal(action:()=>void){setModalClosing(true);window.setTimeout(()=>{action();setModalClosing(false);},180);}
   useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(""),4000);return()=>window.clearTimeout(timer);},[toast]);
   useEffect(()=>{const update=()=>setBudapestTime(new Intl.DateTimeFormat("hu-HU",{timeZone:"Europe/Budapest",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date()));update();const timer=window.setInterval(update,1000);return()=>window.clearInterval(timer);},[]);
+  useEffect(()=>{const onKeyDown=(event:KeyboardEvent)=>{if(event.key!=="F2"||event.repeat)return;const target=event.target as HTMLElement|null;if(target?.closest("input,textarea,select,[contenteditable=true],[role=dialog]"))return;event.preventDefault();setEditingSaleId(null);setSaleGuestId("");setSaleTypeId("");setSaleRegisterId("");setSaleError("");setSaleOpen(true);};window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown);},[]);
   const todayKey=new Date().toLocaleDateString("sv-SE");
   const todaySales=sales.filter(x=>x.dateKey===todayKey);
   const selectedSales=sales.filter(x=>x.dateKey===trafficDate).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));

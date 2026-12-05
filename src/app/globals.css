@@ -326,3 +326,6 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 .balance-history-button{white-space:nowrap;gap:8px}
 .balance-detail-page .empty-sales{min-height:190px;border:0;background:transparent}
 @media(max-width:600px){.guest-balance-tile{padding:17px 18px;min-height:100px}.balance-detail-page{padding:17px;margin:16px 0}.balance-detail-heading{flex-wrap:wrap;gap:12px}.balance-detail-heading>div{order:3;flex:1 0 100%}.balance-history-button{margin-left:auto;font-size:12px;padding:10px 12px}}
+
+/* Kassza színjelölők az egyenlegbefizetésnél */
+.movement-register-options .sale-register-option .register-color{display:inline-block;width:7px;height:19px;flex:0 0 7px;border-radius:4px;background:var(--register-color,#8bcf65)!important}

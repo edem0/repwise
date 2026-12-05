@@ -122,11 +122,11 @@ export default function Home() {
         const response=await fetch("/api/data",{cache:"no-store"});
         if(!response.ok)throw new Error("Cloud read failed");
         const result=await response.json();
-        if(result.data){applyData(result.data);}
-        else if(local.hasData){
-          const migrated=await fetch("/api/data",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:local.data})});
-          if(!migrated.ok)throw new Error("Initial migration failed");
-          applyData(local.data);
+        if(result.data){
+          applyData(result.data);
+        }else{
+          // An empty cloud database is authoritative. Never restore stale browser data.
+          applyData({registers:[],sessionTypes:[],guests:[],sales:[],day:null,dayHistory:[],movements:[],invoiceRequired:true});
         }
         if(!cancelled){setCloudReady(true);setCloudStatus("connected");}
       }catch{

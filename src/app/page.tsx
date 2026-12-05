@@ -327,7 +327,7 @@ export default function Home() {
           <div className="page-content settings-page">
             {selectedGuestId && guests.some((g) => g.id === selectedGuestId) ? (() => {
               const guest = guests.find((g) => g.id === selectedGuestId)!;
-              const guestSales = sales.filter((sale) => sale.guestId === guest.id).sort((a,b) => new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime());
+              const guestSales = sales.filter((sale) => sale.guestId === guest.id && sale.sessionName !== "Egyenlegfeltöltés").sort((a,b) => new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime());
               const guestTotal = guestSales.reduce((sum,sale)=>sum+sale.price,0); const balance=guestBalance(guest.id); const ledger=guestLedger(guest.id); let runningBalance=0; let resetIndex=-1; ledger.forEach((entry,index)=>{runningBalance+=entry.amount;if(runningBalance===0)resetIndex=index;}); const currentLedger=balance===0?[]:ledger.slice(resetIndex+1);
               return <>
                 {!balancePage&&<div className="page-heading"><div><div className="eyebrow">VENDÉG ADATLAP</div><h1>{guest.name}</h1><p className="muted">Vendégadatok és korábbi tranzakciók.</p></div><div className="guest-heading-actions"><button className="secondary-button" onClick={() => setSelectedGuestId(null)}>Vissza a vendégekhez</button><button className="secondary-button" onClick={openDeposit} disabled={!isDayOpen}>Befizetés</button><button className="primary-button" onClick={() => openGuestEdit(guest)}><Pencil size={16}/>Szerkesztés</button></div></div>}

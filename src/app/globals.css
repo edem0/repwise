@@ -352,3 +352,16 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 .register-invoice-check strong{font-size:13px;color:#263b2b}
 .register-invoice-check small{font-size:11px;color:#7a877c;line-height:1.45}
 @media(max-width:650px){.traffic-page .traffic-toolbar{padding:16px}.traffic-page .traffic-table th{padding:14px}.traffic-page .traffic-table td{padding:17px 14px}}
+
+.inactive-collapsible>.register-section-title{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;list-style:none;padding:17px 18px}
+.inactive-collapsible>.register-section-title::-webkit-details-marker{display:none}
+.inactive-collapsible>.register-section-title:after{content:"";width:9px;height:9px;border-right:2px solid #77847a;border-bottom:2px solid #77847a;transform:rotate(45deg);transition:transform .18s ease;margin:0 5px 5px auto}
+.inactive-collapsible[open]>.register-section-title:after{transform:rotate(225deg);margin-bottom:0}
+.inactive-collapsible>.register-section-title>div{flex:1}
+.register-card>p{display:none}
+.register-card{padding:17px 18px}
+.register-card h3{margin:12px 0 5px}
+.register-card-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.icon-action.edit-action{color:#b88a16;border:1px solid #e8d99e;background:#fffdf5}
+.icon-action.deactivate-action{color:#c14b4b;border:1px solid #e6c4c4;background:#fffafa}
+.type-row .icon-action{flex:none}

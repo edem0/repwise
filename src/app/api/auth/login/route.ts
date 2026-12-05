@@ -16,7 +16,7 @@ async function createSessionToken(secret: string) {
     new TextEncoder().encode("repwise-authenticated-session-v1"),
   );
   return btoa(String.fromCharCode(...new Uint8Array(signature)))
-    .replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
 export async function POST(request: NextRequest) {

@@ -263,3 +263,15 @@ h1{font-size:34px}.section-heading h2{font-size:20px}.modal-head h2{font-size:25
  .movement-modal .movement-register-options{display:flex!important;flex-direction:column}
  .movement-modal .movement-register-options .sale-register-option{width:100%;justify-content:flex-start!important}
 }
+
+/* Számlázási szabály beállítása */
+.invoice-setting-card{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px;background:#fff;border:1px solid #e3e9e1;border-radius:16px;margin:26px 0}
+.invoice-setting-copy{display:flex;align-items:flex-start;gap:16px;min-width:0}
+.invoice-setting-icon{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:13px;background:#f0f6eb;color:#527f37}
+.invoice-setting-copy h2{margin:2px 0 8px;font-size:17px;color:#243b2c}
+.invoice-setting-copy p{margin:0;max-width:680px;font-size:13px;line-height:1.6}
+.setting-switch{width:58px;height:32px;flex:none;border:0;border-radius:30px;background:#cbd3ca;padding:4px;cursor:pointer;transition:background .18s}
+.setting-switch span{display:block;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #183d2826;transition:transform .18s}
+.setting-switch.is-on{background:#75ad4f}
+.setting-switch.is-on span{transform:translateX(26px)}
+@media(max-width:600px){.invoice-setting-card{padding:19px;align-items:flex-start}.invoice-setting-copy{gap:12px}.invoice-setting-copy h2{font-size:15px}.setting-switch{margin-top:5px}}

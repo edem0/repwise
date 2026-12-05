@@ -334,3 +334,21 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 .traffic-summary{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}
 
 .balance-available{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:12px 14px;border:1px solid #e3e9e1;border-radius:10px;background:#f7faf6;color:#536354;font-size:13px}.balance-available strong{color:#294a32;font-size:16px;font-variant-numeric:tabular-nums}
+
+/* Forgalom: nagyobb, levegősebb táblázatok és összesítő csempék */
+.traffic-page .traffic-toolbar{margin:28px 0 30px;padding:20px 22px;background:#fff;border:1px solid #e3e9e1;border-radius:15px;align-items:center}
+.traffic-page .traffic-total{min-width:190px;padding:17px 22px}
+.traffic-page .traffic-summary{margin:30px 0 38px}
+.traffic-page .traffic-summary .section-heading{margin-bottom:16px}
+.traffic-page .table-scroll{border-radius:15px}
+.traffic-page .traffic-table{font-size:14px;min-width:900px}
+.traffic-page .traffic-table th{padding:18px 19px;font-size:10px}
+.traffic-page .traffic-table td{padding:21px 19px}
+.traffic-page .traffic-register{gap:10px;font-size:13px}
+.traffic-page .traffic-register i{width:9px;height:26px}
+.register-invoice-check{display:flex;align-items:flex-start;gap:12px;padding:14px 15px;margin:17px 0;border:1px solid #e3e9e1;border-radius:11px;background:#f8faf6;cursor:pointer}
+.register-invoice-check input{width:17px;height:17px;margin:2px 0 0;accent-color:#5d8e3d;flex:none}
+.register-invoice-check span{display:flex;flex-direction:column;gap:3px}
+.register-invoice-check strong{font-size:13px;color:#263b2b}
+.register-invoice-check small{font-size:11px;color:#7a877c;line-height:1.45}
+@media(max-width:650px){.traffic-page .traffic-toolbar{padding:16px}.traffic-page .traffic-table th{padding:14px}.traffic-page .traffic-table td{padding:17px 14px}}

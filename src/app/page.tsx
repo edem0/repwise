@@ -7,7 +7,7 @@ import {
   Wallet, X, Pencil, Power, Check, Palette, Search, Trash2, History, ArrowLeft,
 } from "lucide-react";
 
-type CashRegister = { id: string; name: string; color: string; active: boolean };
+type CashRegister = { id: string; name: string; color: string; active: boolean; invoicingRequired?: boolean };
 type SessionType = { id: string; name: string; price: number; active: boolean };
 type Guest = { id: string; name: string; phone: string; email: string; address: string };
 type Sale = { id:string; guestId:string; guestName:string; sessionName:string; price:number; registerId:string; registerName:string; registerColor:string; createdAt:string; dateKey:string; invoiced:boolean; invoicingRequired?:boolean; paymentMethod?:"cash"|"balance"|"mixed"; balanceAmount?:number; registerAmount?:number };
@@ -63,6 +63,7 @@ export default function Home() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [color, setColor] = useState(colors[0].value);
+  const [registerInvoicingRequired,setRegisterInvoicingRequired]=useState(true);
   const [error, setError] = useState("");
   const [sessionTypes, setSessionTypes] = useState<SessionType[]>([]);
   const [typeEditorOpen, setTypeEditorOpen] = useState(false);
@@ -177,7 +178,7 @@ export default function Home() {
     e.preventDefault();const g=guests.find(x=>x.id===saleGuestId),t=sessionTypes.find(x=>x.id===saleTypeId),r=registers.find(x=>x.id===saleRegisterId&&x.active),balanceAmount=Number(balancePartAmount);
     if(!g||!t||!Number.isSafeInteger(balanceAmount)||balanceAmount<0||balanceAmount>t.price||balanceAmount<t.price&&!r||(!editingSaleId&&!isDayOpen)){setSaleError("Válassz érvényes egyenlegösszeget és a fennmaradó részhez aktív kasszát.");return;}
     if(editingSaleId){setSaleError("A korábbi értékesítés szerkesztése jelenleg nem támogatott ezen a felületen.");return;}
-    const now=new Date(),registerAmount=t.price-balanceAmount,paymentMethod=balanceAmount===t.price?"balance":balanceAmount>0?"mixed":"cash",sale:Sale={id:crypto.randomUUID(),guestId:g.id,guestName:g.name,sessionName:t.name,price:t.price,registerId:registerAmount>0?r!.id:"",registerName:registerAmount>0?r!.name:"Egyenleg",registerColor:registerAmount>0?r!.color:"#8d9aa2",createdAt:now.toISOString(),dateKey:todayKey,invoiced:false,invoicingRequired:invoiceRequired&&paymentMethod!=="balance",paymentMethod,balanceAmount,registerAmount};
+    const now=new Date(),registerAmount=t.price-balanceAmount,paymentMethod=balanceAmount===t.price?"balance":balanceAmount>0?"mixed":"cash",sale:Sale={id:crypto.randomUUID(),guestId:g.id,guestName:g.name,sessionName:t.name,price:t.price,registerId:registerAmount>0?r!.id:"",registerName:registerAmount>0?r!.name:"Egyenleg",registerColor:registerAmount>0?r!.color:"#8d9aa2",createdAt:now.toISOString(),dateKey:todayKey,invoiced:false,invoicingRequired:invoiceRequired&&paymentMethod!=="balance"&&(r?.invoicingRequired!==false),paymentMethod,balanceAmount,registerAmount};
     setSales(xs=>[sale,...xs]);if(balanceAmount>0)setBalanceEntries(xs=>[{id:crypto.randomUUID(),guestId:g.id,amount:-balanceAmount,description:"Értékesítés egyenlegből: "+t.name,createdAt:now.toISOString()},...xs]);
     closeModal(()=>setSaleOpen(false));setEditingSaleId(null);setSaleGuestId("");setSaleTypeId("");setSaleRegisterId("");setSalePaymentMethod("cash");setBalancePartAmount("0");setSaleError("");setToast("Tranzakció rögzítve.");
   }
@@ -200,7 +201,7 @@ export default function Home() {
   }
   function removeMovement(id:string){if(isDayOpen)setConfirmAction({kind:"movement",id});}
   function openDeposit(){const balance=selectedGuestId?guestBalance(selectedGuestId):0;setDepositAmount(balance<0?String(Math.abs(balance)):"");setDepositRegisterId(registers.find(r=>r.active)?.id||"");setDepositError("");setDepositOpen(true);}
-  function saveDeposit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();const g=guests.find(x=>x.id===selectedGuestId),r=registers.find(x=>x.id===depositRegisterId&&x.active),n=Number(depositAmount);if(!g||!isDayOpen||!r||!Number.isSafeInteger(n)||n<=0){setDepositError("Adj meg érvényes összeget, és válassz aktív kasszát nyitott napon.");return;}const now=new Date(),id=crypto.randomUUID();const sale:Sale={id,guestId:g.id,guestName:g.name,sessionName:"Egyenlegfeltöltés",price:n,registerId:r.id,registerName:r.name,registerColor:r.color,createdAt:now.toISOString(),dateKey:todayKey,invoiced:false,invoicingRequired:invoiceRequired,paymentMethod:"cash"};setSales(xs=>[sale,...xs]);setBalanceEntries(xs=>[{id:crypto.randomUUID(),guestId:g.id,amount:n,description:"Egyenlegfeltöltés",createdAt:now.toISOString()},...xs]);closeModal(()=>setDepositOpen(false));setToast("Egyenlegfeltöltés értékesítésként rögzítve.");}
+  function saveDeposit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();const g=guests.find(x=>x.id===selectedGuestId),r=registers.find(x=>x.id===depositRegisterId&&x.active),n=Number(depositAmount);if(!g||!isDayOpen||!r||!Number.isSafeInteger(n)||n<=0){setDepositError("Adj meg érvényes összeget, és válassz aktív kasszát nyitott napon.");return;}const now=new Date(),id=crypto.randomUUID();const sale:Sale={id,guestId:g.id,guestName:g.name,sessionName:"Egyenlegfeltöltés",price:n,registerId:r.id,registerName:r.name,registerColor:r.color,createdAt:now.toISOString(),dateKey:todayKey,invoiced:false,invoicingRequired:invoiceRequired&&r.invoicingRequired!==false,paymentMethod:"cash"};setSales(xs=>[sale,...xs]);setBalanceEntries(xs=>[{id:crypto.randomUUID(),guestId:g.id,amount:n,description:"Egyenlegfeltöltés",createdAt:now.toISOString()},...xs]);closeModal(()=>setDepositOpen(false));setToast("Egyenlegfeltöltés értékesítésként rögzítve.");}
   function openGuestCreate() {
     setEditingGuestId(null); setGuestName(""); setGuestPhone(""); setGuestEmail(""); setGuestAddress(""); setGuestError(""); setGuestEditorOpen(true);
   }
@@ -221,10 +222,10 @@ export default function Home() {
     setExpanded((current) => current.includes(label) ? current.filter((item) => item !== label) : [...current, label]);
   }
   function openCreate() {
-    setEditingId(null); setName(""); setColor(colors[0].value); setError(""); setEditorOpen(true);
+    setEditingId(null); setName(""); setColor(colors[0].value); setRegisterInvoicingRequired(true); setError(""); setEditorOpen(true);
   }
   function openEdit(item: CashRegister) {
-    setEditingId(item.id); setName(item.name); setColor(item.color); setError(""); setEditorOpen(true);
+    setEditingId(item.id); setName(item.name); setColor(item.color); setRegisterInvoicingRequired(item.invoicingRequired!==false); setError(""); setEditorOpen(true);
   }
   function saveRegister(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -236,7 +237,7 @@ export default function Home() {
     if (editingId) {
       setRegisters((items) => items.map((item) => item.id === editingId ? { ...item, name: clean, color } : item));
     } else {
-      setRegisters((items) => [...items, { id: crypto.randomUUID(), name: clean, color, active: true }]);
+      setRegisters((items) => [...items, { id: crypto.randomUUID(), name: clean, color, active: true, invoicingRequired:registerInvoicingRequired }]);
     }
     closeModal(()=>setEditorOpen(false));
   }
@@ -297,7 +298,7 @@ export default function Home() {
             <div className="table-scroll"><table className="traffic-table"><thead><tr><th>Kassza</th><th>Nyitó</th><th>Értékesítés</th><th>Befizetés</th><th>Kivét</th><th>Elméleti záró</th><th>Tényleges záró</th></tr></thead><tbody>{registers.filter(r=>r.active||selectedSales.some(x=>x.registerId===r.id)||selectedMovements.some(x=>x.registerId===r.id)).map(r=>{const opening=trafficDay?.opening[r.id]||0;const rs=registerSaleAmount(selectedSales,r.id);const ms=selectedMovements.filter(x=>x.registerId===r.id);const plus=ms.filter(x=>x.amount>0).reduce((a,x)=>a+x.amount,0);const minus=ms.filter(x=>x.amount<0).reduce((a,x)=>a+Math.abs(x.amount),0);const closing=trafficDay?.closedAt?trafficDay.closing?.[r.id]:undefined;return <tr key={r.id}><td><span className="traffic-register"><i style={{background:r.color}}/>{r.name}{!r.active&&<small>Inaktív</small>}</span></td><td>{money.format(opening)}</td><td>{money.format(rs)}</td><td className="positive-money">{money.format(plus)}</td><td className="negative-money">{money.format(minus)}</td><td><strong>{money.format(opening+rs+plus-minus)}</strong></td><td>{closing===undefined?"—":money.format(closing)}</td></tr>})}</tbody></table></div>
           </section>
           <section className="traffic-summary"><div className="section-heading"><div><h2>Értékesítések</h2><p className="muted">{selectedSales.length} tranzakció · legújabb elöl</p></div></div>
-          {selectedSales.length?<div className="table-scroll"><table className="traffic-table"><thead><tr><th>Időpont</th><th>Vendég</th><th>Alkalomtípus</th><th>Kassza</th><th>Összeg</th><th>Számlázás</th></tr></thead><tbody>{selectedSales.map(x=><tr key={x.id}><td>{new Date(x.createdAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</td><td><strong>{x.guestName}</strong></td><td>{x.sessionName}</td><td>{salePaymentLabel(x)}</td><td><strong>{money.format(x.price)}</strong></td><td>{x.invoicingRequired===false?<span className="invoice-pill invoiced">Nem kötelező</span>:<span className={x.invoiced?"invoice-pill invoiced":"invoice-pill pending"}>{x.invoiced?"Számlázva":"Számlázatlan"}</span>}</td></tr>)}</tbody></table></div>:<div className="empty-sales"><div className="empty-sales-icon"><FileText size={20}/></div><span>A kiválasztott napon nem történt értékesítés.</span></div>}</section>
+          {selectedSales.length?<div className="table-scroll"><table className="traffic-table"><thead><tr><th>Időpont</th><th>Vendég</th><th>Alkalomtípus</th><th>Kassza</th><th>Összeg</th><th>Számlázás</th></tr></thead><tbody>{selectedSales.map(x=><tr key={x.id}><td>{new Date(x.createdAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</td><td><strong>{x.guestName}</strong></td><td>{x.sessionName}</td><td><span className="traffic-register"><i style={{background:x.paymentMethod==="balance"?"#92999b":x.registerColor||"#8d9aa2"}}/>{salePaymentLabel(x)}</span></td><td><strong>{money.format(x.price)}</strong></td><td>{x.invoicingRequired===false?<span className="invoice-pill invoiced">Nem kötelező</span>:<span className={x.invoiced?"invoice-pill invoiced":"invoice-pill pending"}>{x.invoiced?"Számlázva":"Számlázatlan"}</span>}</td></tr>)}</tbody></table></div>:<div className="empty-sales"><div className="empty-sales-icon"><FileText size={20}/></div><span>A kiválasztott napon nem történt értékesítés.</span></div>}</section>
         </div>
         ) : active === "Pénzmozgások" ? (<div className="page-content settings-page movement-page">
           <div className="page-heading"><div><div className="eyebrow">KASSZAMŰVELETEK</div><h1>Pénzmozgások</h1><p className="muted">Befizetések és kasszából történő kivétek.</p></div><button className="primary-button" onClick={()=>startMovement()} disabled={!isDayOpen}><Plus size={18}/>Új pénzmozgás</button></div>
@@ -422,7 +423,7 @@ export default function Home() {
         <form className="sale-modal register-modal" onSubmit={saveRegister} role="dialog" aria-modal="true" aria-labelledby="register-modal-title">
           <div className="modal-head"><div><span className="eyebrow">KASSZA BEÁLLÍTÁSA</span><h2 id="register-modal-title">{editingId ? "Kassza szerkesztése" : "Új kassza"}</h2></div><button type="button" className="icon-button" onClick={() => closeModal(()=>setEditorOpen(false))} aria-label="Bezárás"><X size={20} /></button></div>
           <label className="field-label" htmlFor="register-name">Kassza neve</label><input id="register-name" className="text-field" autoFocus maxLength={40} placeholder="Pl. Készpénz, Bankkártya" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} />
-          <div className="field-label color-label">Kassza színe</div><div className="color-options">{colors.map((c) => <button type="button" key={c.value} className={`color-option ${color === c.value ? "color-selected" : ""}`} style={{ "--swatch": c.value } as React.CSSProperties} onClick={() => setColor(c.value)} aria-label={c.label} title={c.label}><span /></button>)}</div>
+          {!editingId&&<label className="register-invoice-check"><input type="checkbox" checked={registerInvoicingRequired} onChange={e=>setRegisterInvoicingRequired(e.target.checked)}/><span><strong>Számlázandó</strong><small>Az ezen a kasszán rögzített eladások számlázást igényelnek.</small></span></label>}<div className="field-label color-label">Kassza színe</div><div className="color-options">{colors.map((c) => <button type="button" key={c.value} className={`color-option ${color === c.value ? "color-selected" : ""}`} style={{ "--swatch": c.value } as React.CSSProperties} onClick={() => setColor(c.value)} aria-label={c.label} title={c.label}><span /></button>)}</div>
           {error && <p className="field-error">{error}</p>}
           <div className="modal-actions"><button type="button" className="cancel-button" onClick={() => closeModal(()=>setEditorOpen(false))}>Mégsem</button><button type="submit" className="primary-button"><Check size={16} />{editingId ? "Módosítások mentése" : "Kassza létrehozása"}</button></div>
         </form>

@@ -96,22 +96,45 @@ export default function Home() {
   const [modalClosing,setModalClosing]=useState(false);
   const [budapestTime,setBudapestTime]=useState(()=>new Intl.DateTimeFormat("hu-HU",{timeZone:"Europe/Budapest",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date()));
 
+  const [cloudReady,setCloudReady]=useState(false);
+  const [cloudStatus,setCloudStatus]=useState<"connecting"|"connected"|"offline"|"error">("connecting");
+
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("repwise-registers-v1");
-      if (saved) setRegisters(JSON.parse(saved) as CashRegister[]);
-      const savedTypes = window.localStorage.getItem("repwise-session-types-v1");
-      if (savedTypes) setSessionTypes(JSON.parse(savedTypes) as SessionType[]);
-      const savedGuests = window.localStorage.getItem("repwise-guests-v1");
-      if (savedGuests) setGuests(JSON.parse(savedGuests) as Guest[]);
-      const ss=window.localStorage.getItem("repwise-sales-v1"); if(ss) setSales(JSON.parse(ss) as Sale[]);
-      const be=window.localStorage.getItem("repwise-balance-entries-v1"); if(be) setBalanceEntries(JSON.parse(be));
-      const sd=window.localStorage.getItem("repwise-day-v1"); if(sd) setDay(JSON.parse(sd) as DayRecord);
-      const sh=window.localStorage.getItem("repwise-day-history-v1"); if(sh) setDayHistory(JSON.parse(sh) as DayRecord[]);
-      const sm=window.localStorage.getItem("repwise-movements-v1"); if(sm) setMovements(JSON.parse(sm) as MoneyMovement[]);
-      const ir=window.localStorage.getItem("repwise-invoice-required-v1"); if(ir!==null) setInvoiceRequired(ir==="true");
-    } catch { /* ignore invalid local demo data */ }
-    setLoaded(true);
+    let cancelled=false;
+    const readLocal=()=>{
+      const raw=(key:string)=>window.localStorage.getItem(key);
+      const registers=raw("repwise-registers-v1"),types=raw("repwise-session-types-v1"),guests=raw("repwise-guests-v1"),sales=raw("repwise-sales-v1"),day=raw("repwise-day-v1"),history=raw("repwise-day-history-v1"),movements=raw("repwise-movements-v1"),invoice=raw("repwise-invoice-required-v1");
+      return {data:{registers:registers?JSON.parse(registers):[],sessionTypes:types?JSON.parse(types):[],guests:guests?JSON.parse(guests):[],sales:sales?JSON.parse(sales):[],day:day?JSON.parse(day):null,dayHistory:history?JSON.parse(history):[],movements:movements?JSON.parse(movements):[],invoiceRequired:invoice===null?true:invoice==="true"},hasData:Boolean(registers||types||guests||sales||day||history||movements||invoice!==null)};
+    };
+    const applyData=(data:any)=>{
+      setRegisters(Array.isArray(data.registers)?data.registers:[]);
+      setSessionTypes(Array.isArray(data.sessionTypes)?data.sessionTypes:[]);
+      setGuests(Array.isArray(data.guests)?data.guests:[]);
+      setSales(Array.isArray(data.sales)?data.sales:[]);
+      setDay(data.day||null);
+      setDayHistory(Array.isArray(data.dayHistory)?data.dayHistory:[]);
+      setMovements(Array.isArray(data.movements)?data.movements:[]);
+      setInvoiceRequired(typeof data.invoiceRequired==="boolean"?data.invoiceRequired:true);
+    };
+    (async()=>{
+      const local=readLocal();
+      try{
+        const response=await fetch("/api/data",{cache:"no-store"});
+        if(!response.ok)throw new Error("Cloud read failed");
+        const result=await response.json();
+        if(result.data){applyData(result.data);}
+        else if(local.hasData){
+          const migrated=await fetch("/api/data",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:local.data})});
+          if(!migrated.ok)throw new Error("Initial migration failed");
+          applyData(local.data);
+        }
+        if(!cancelled){setCloudReady(true);setCloudStatus("connected");}
+      }catch{
+        applyData(local.data);
+        if(!cancelled){setCloudReady(false);setCloudStatus("offline");}
+      }finally{if(!cancelled)setLoaded(true);}
+    })();
+    return()=>{cancelled=true;};
   }, []);
 
   useEffect(() => {
@@ -132,7 +155,27 @@ export default function Home() {
   useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-day-history-v1",JSON.stringify(dayHistory));},[dayHistory,loaded]);
   useEffect(()=>{if(loaded&&day?.closedAt)setDayHistory(xs=>xs.some(x=>x.dateKey===day.dateKey)?xs:[...xs,day]);},[loaded,day]);
   useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-movements-v1",JSON.stringify(movements));},[movements,loaded]);
-  useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-invoice-required-v1",String(invoiceRequired));},[invoiceRequired,loaded]);
+  useEffect(()=>{
+    if(!loaded)return;
+    const snapshot={registers,sessionTypes,guests,sales,day,dayHistory,movements,invoiceRequired};
+    window.localStorage.setItem("repwise-registers-v1",JSON.stringify(registers));
+    window.localStorage.setItem("repwise-session-types-v1",JSON.stringify(sessionTypes));
+    window.localStorage.setItem("repwise-guests-v1",JSON.stringify(guests));
+    window.localStorage.setItem("repwise-sales-v1",JSON.stringify(sales));
+    if(day)window.localStorage.setItem("repwise-day-v1",JSON.stringify(day));else window.localStorage.removeItem("repwise-day-v1");
+    window.localStorage.setItem("repwise-day-history-v1",JSON.stringify(dayHistory));
+    window.localStorage.setItem("repwise-movements-v1",JSON.stringify(movements));
+    window.localStorage.setItem("repwise-invoice-required-v1",String(invoiceRequired));
+    if(!cloudReady)return;
+    const timer=window.setTimeout(async()=>{
+      try{
+        const response=await fetch("/api/data",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:snapshot})});
+        if(!response.ok)throw new Error("Cloud save failed");
+        setCloudStatus("connected");
+      }catch{setCloudStatus("error");}
+    },800);
+    return()=>window.clearTimeout(timer);
+  },[registers,sessionTypes,guests,sales,day,dayHistory,movements,invoiceRequired,loaded,cloudReady]);
   function closeModal(action:()=>void){setModalClosing(true);window.setTimeout(()=>{action();setModalClosing(false);},180);}
   useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(""),4000);return()=>window.clearTimeout(timer);},[toast]);
   useEffect(()=>{const update=()=>setBudapestTime(new Intl.DateTimeFormat("hu-HU",{timeZone:"Europe/Budapest",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date()));update();const timer=window.setInterval(update,1000);return()=>window.clearInterval(timer);},[]);

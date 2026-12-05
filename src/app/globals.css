@@ -365,3 +365,19 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 .icon-action.edit-action{color:#b88a16;border:1px solid #e8d99e;background:#fffdf5}
 .icon-action.deactivate-action{color:#c14b4b;border:1px solid #e6c4c4;background:#fffafa}
 .type-row .icon-action{flex:none}
+
+.inactive-collapsible{padding:0!important;overflow:hidden}
+.inactive-collapsible>.register-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;cursor:pointer;list-style:none}
+.inactive-collapsible>.register-section-title::-webkit-details-marker{display:none}
+.inactive-collapsible>.register-section-title:after{content:"";width:8px;height:8px;border-right:2px solid #718071;border-bottom:2px solid #718071;transform:rotate(45deg);margin:0 4px 5px 8px;transition:transform .18s ease}
+.inactive-collapsible[open]>.register-section-title:after{transform:rotate(225deg);margin-bottom:0}
+.inactive-collapsible>.register-section-title h2{margin:0;font-size:16px}
+.register-card-top{display:flex;align-items:center;justify-content:space-between}
+.register-card-name{display:flex;align-items:center;gap:11px;min-width:0}
+.register-card-name .register-color{flex:none}
+.register-card-name h3{margin:0}
+.register-card>p{display:none}
+.register-card{padding:18px}
+.register-card-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.icon-action.edit-action{color:#b88a16;border:1px solid #e8d99e;background:#fffdf5}
+.icon-action.deactivate-action{color:#c14b4b;border:1px solid #e6c4c4;background:#fffafa}

@@ -332,3 +332,5 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 
 /* A forgalmi szekciók körüli fölösleges külső keretek eltávolítása */
 .traffic-summary{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}
+
+.balance-available{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:12px 14px;border:1px solid #e3e9e1;border-radius:10px;background:#f7faf6;color:#536354;font-size:13px}.balance-available strong{color:#294a32;font-size:16px;font-variant-numeric:tabular-nums}

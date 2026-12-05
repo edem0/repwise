@@ -309,3 +309,20 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 .guest-balance-tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:min(100%,360px);padding:21px 23px;margin:0 0 20px;border:1px solid #dfe8dc;border-radius:15px;background:#fff;cursor:pointer;text-align:left}.guest-balance-tile>span{font-size:12px;color:#7e8b81}.guest-balance-tile>strong{font-size:27px;font-weight:850}.guest-balance-tile.is-negative>strong{color:#bd5148}.guest-balance-tile.is-positive>strong{color:#4f8738}.balance-detail-page{margin:28px 0;padding:24px;background:#fff;border:1px solid #e3e9e1;border-radius:16px}.balance-detail-heading{display:flex;align-items:center;gap:16px;margin-bottom:20px}.balance-detail-heading>div{flex:1}.balance-entry-row{display:flex;align-items:center;gap:14px;padding:16px 5px;border-bottom:1px solid #edf1eb}.balance-entry-copy{display:flex;flex-direction:column;gap:5px;flex:1}.balance-entry-copy span{font-size:12px;color:#87938a}
 
 .balance-register-option .register-color{flex:0 0 10px}.balance-register-option{border-color:#d8dddf!important;background:#f1f3f4!important;color:#566166!important}.balance-register-option.selected{border-color:#899397!important;background:#e7ebed!important;box-shadow:0 0 0 2px #89939720}.guest-balance-tile.is-zero>strong{color:#7b8589}.balance-detail-page{min-height:320px}.balance-detail-heading h2{margin:0 0 6px}.balance-entry-row:last-child{border-bottom:0}
+
+
+/* Egyenleg finomhangolás: visszafogott csempe és önálló részletező oldal */
+.guest-balance-tile{width:100%;max-width:none;min-height:112px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;gap:5px 18px;margin:18px 0 26px;padding:20px 24px;text-align:left;background:#fff;border:1px solid #e3e9e1;box-shadow:0 3px 14px #183d2807;transition:border-color .18s,box-shadow .18s,transform .18s}
+.guest-balance-tile:hover{border-color:#b9cbb4;box-shadow:0 7px 20px #183d2810;transform:translateY(-1px)}
+.guest-balance-tile>span{grid-column:1;grid-row:1;font-size:12px;letter-spacing:.02em}
+.guest-balance-tile>strong{grid-column:1;grid-row:2;font-size:25px}
+.guest-balance-tile>small{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:5px;color:#648052;font-size:13px;font-weight:700}
+.balance-register-option,.balance-register-option.selected{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.balance-register-option .register-color{background:#92999b!important}
+.balance-register-option.selected{border:2px solid #92999b!important;background:#fff!important}
+.balance-detail-page{margin:22px 0;padding:28px;min-height:360px;background:#fff;border:1px solid #e3e9e1;border-radius:16px;box-shadow:0 4px 18px #183d2807}
+.balance-detail-heading{display:flex;align-items:center;gap:18px;padding-bottom:22px;margin-bottom:8px;border-bottom:1px solid #edf1eb}
+.balance-detail-heading>div{flex:1;min-width:0}.balance-detail-heading h2{font-size:20px;color:#294a32}.balance-detail-heading>div>strong{font-size:24px;font-variant-numeric:tabular-nums}
+.balance-history-button{white-space:nowrap;gap:8px}
+.balance-detail-page .empty-sales{min-height:190px;border:0;background:transparent}
+@media(max-width:600px){.guest-balance-tile{padding:17px 18px;min-height:100px}.balance-detail-page{padding:17px;margin:16px 0}.balance-detail-heading{flex-wrap:wrap;gap:12px}.balance-detail-heading>div{order:3;flex:1 0 100%}.balance-history-button{margin-left:auto;font-size:12px;padding:10px 12px}}

@@ -1,39 +1,65 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export function middleware(request: NextRequest) {
+const COOKIE_NAME = "repwise_session";
+
+async function createSessionToken(secret: string) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode("repwise-authenticated-session-v1"),
+  );
+  return btoa(String.fromCharCode(...new Uint8Array(signature)))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function safeEqual(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < a.length; i++) mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return mismatch === 0;
+}
+
+export async function middleware(request: NextRequest) {
   const configuredPassword = process.env.REPWISE_ACCESS_PASSWORD;
+  const path = request.nextUrl.pathname;
+
+  if (path === "/belepes" || path === "/api/auth/login") {
+    if (!configuredPassword) {
+      return new NextResponse("A Repwise hozzáférési jelszava nincs beállítva a Vercelben.", {
+        status: 503,
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+    return NextResponse.next();
+  }
 
   if (!configuredPassword) {
-    return new NextResponse("A Repwise hozzáférési jelszava nincs beállítva.", {
+    return new NextResponse("A Repwise hozzáférési jelszava nincs beállítva a Vercelben.", {
       status: 503,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
     });
   }
 
-  const authorization = request.headers.get("authorization");
-  if (authorization?.startsWith("Basic ")) {
-    try {
-      const decoded = atob(authorization.slice(6));
-      const separator = decoded.indexOf(":");
-      const username = decoded.slice(0, separator);
-      const password = decoded.slice(separator + 1);
-
-      if (separator > 0 && username === "repwise" && password === configuredPassword) {
-        return NextResponse.next();
-      }
-    } catch {
-      // Invalid Basic Auth header.
-    }
+  const suppliedToken = request.cookies.get(COOKIE_NAME)?.value;
+  if (suppliedToken) {
+    const expectedToken = await createSessionToken(configuredPassword);
+    if (safeEqual(suppliedToken, expectedToken)) return NextResponse.next();
   }
 
-  return new NextResponse("A Repwise megnyitásához jelentkezz be.", {
-    status: 401,
-    headers: {
-      "WWW-Authenticate": 'Basic realm="Repwise", charset="UTF-8"',
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "no-store",
-    },
-  });
+  if (path.startsWith("/api/")) {
+    return NextResponse.json({ error: "A munkamenet lejárt. Jelentkezz be újra." }, { status: 401 });
+  }
+
+  const loginUrl = new URL("/belepes", request.url);
+  loginUrl.searchParams.set("next", path);
+  return NextResponse.redirect(loginUrl);
 }
 
 export const config = {

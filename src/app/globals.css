@@ -381,3 +381,104 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 .register-card-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
 .icon-action.edit-action{color:#b88a16;border:1px solid #e8d99e;background:#fffdf5}
 .icon-action.deactivate-action{color:#c14b4b;border:1px solid #e6c4c4;background:#fffafa}
+
+
+/* REPWISE: Vice City / GTA VI hangulatú, visszavonható vizuális koncepció.
+   Kizárólag megjelenés: üzleti logika és adatkezelés változatlan. */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{
+ --forest:#15172c;--forest-2:#20213b;--lime:#ff6fae;--lime-2:#ff91bd;
+ --ink:#24243b;--muted:#77758d;--line:#e9e3eb;--canvas:#f7f1f5;--white:#fff;
+ --shadow:0 14px 38px rgba(37,25,55,.09);
+ --vice-pink:#ff6fae;--vice-orange:#ffad72;--vice-blue:#73c9d2;--vice-purple:#8779b8;
+}
+html,body{background:var(--canvas);color:var(--ink);font-family:'Space Grotesk',sans-serif}
+button,input,textarea,select{font-family:'Space Grotesk',sans-serif}
+.sidebar{background:linear-gradient(180deg,#17182f 0%,#24203c 62%,#31233e 100%);color:#fff;border-right:1px solid #ffffff12}
+.brand{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:900;letter-spacing:1.1px;text-transform:uppercase}
+.brand-mark{border-radius:11px;background:linear-gradient(145deg,#ff8db8,#ffad72);color:#211b36;box-shadow:0 5px 20px #ff6fae40}
+.workspace-label{color:#c09ab7;letter-spacing:2.1px}
+.nav-item,.subnav-item{color:#d8d0e2;border-radius:8px;letter-spacing:.01em}
+.nav-item:hover,.subnav-item:hover{background:#ffffff12;color:#fff}
+.nav-active,.nav-active:hover{background:linear-gradient(100deg,#ff6fae,#ffad72);color:#261b36;box-shadow:0 5px 18px #ff6fae35}
+.subnav{border-left-color:#ffffff30}
+.subnav-active{color:#ff9bc4;background:#ff6fae16}
+.avatar{background:linear-gradient(145deg,#ff8db8,#ffbd82);color:#28203b}
+.profile-row{border-top-color:#ffffff22}
+.profile-copy span{color:#c3b4ca}
+.main-area{background:radial-gradient(ellipse at 92% 0%,#ffb6d21c,transparent 35%),var(--canvas)}
+.topbar{background:#fffafc;border-bottom:1px solid #e8dce6;box-shadow:0 4px 20px #31203c08}
+.breadcrumb{color:#9a8b9b}.breadcrumb strong{color:#29263f}
+h1,h2,.section-heading h2,.register-section-title h2,.modal-head h2{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.015em}
+h1{font-size:39px;letter-spacing:.025em;text-transform:uppercase;color:#29233e}
+.eyebrow{color:#b16b91;letter-spacing:2.1px}
+.muted{color:#83788a}
+.primary-button{background:linear-gradient(105deg,#ff6fae,#ffad72);color:#2a2039;border-radius:8px;box-shadow:0 6px 18px #ff6fae35;font-weight:800}
+.primary-button:hover{background:linear-gradient(105deg,#ff8abb,#ffc08f);box-shadow:0 9px 23px #ff6fae45}
+.secondary-button{border:1px solid #e5c7d8;background:#fff9fc;color:#9b4773;border-radius:8px}
+.secondary-button:hover{background:#fff0f6;border-color:#eaa2c3}
+.icon-button{color:#75657e}.icon-button:hover{background:#faeaf2;color:#a44878}
+.date-chip,.live-clock{border:1px solid #eadce6;background:#fffafd;color:#62536d;border-radius:9px;box-shadow:0 4px 15px #31203c08}
+.live-clock>span:not(.clock-dot){color:#9d4e79;font-family:'Barlow Condensed',sans-serif;font-size:27px}
+.clock-dot{background:#ff6fae;box-shadow:0 0 0 4px #ff6fae22}
+.status-strip{gap:16px}
+.status-card{background:linear-gradient(115deg,#fff0f6,#fff8f1);border:1px solid #f1d7e3;border-radius:12px}
+.status-card:hover{border-color:#eaa2c3}
+.status-symbol{background:#ffe0ed;color:#b24c7d}
+.status-copy span,.date-note-label{color:#a46b89}
+.status-copy strong{color:#6e3d61}
+.status-action{color:#ad4e7e}
+.date-note{border-color:#eadce6;background:#fffafd}
+.section-tag,.count-pill{background:#f9e7ef;color:#a2547c;border-radius:5px}
+.section-heading h2,.register-section-title h2{color:#322744;text-transform:uppercase;letter-spacing:.035em}
+.empty-registers,.empty-sales,.register-empty{background:#fffafd;border-color:#e8dce7;border-radius:12px}
+.empty-icon,.empty-sales-icon,.register-empty-icon{background:#fbe8f0;color:#b35b86}
+.register-info{background:linear-gradient(110deg,#fff0f6,#fff7f0);border-color:#f0d7e3;border-radius:12px}
+.register-info-icon,.invoice-setting-icon{background:#ffe3ee;color:#b04e7d}
+.register-card,.type-row,.dashboard-register,.guest-card,.guest-profile-card,.movement-table-card,.balance-detail-page,.guest-history-table-wrap,.guest-history-summary>div,.log-day-card,.log-detail,.log-stats,.invoice-setting-card{
+ background:#fffafd;border-color:#eadfe9;border-radius:12px;box-shadow:0 5px 20px #2c1d3d08
+}
+.register-card:hover,.type-row:hover,.dashboard-register:hover,.guest-card:hover,.log-day-card:hover{border-color:#e9a5c4;box-shadow:0 12px 28px #4c284012}
+.register-color{box-shadow:0 0 0 3px #20152a0a}
+.register-status.active-status{background:#e5f5f2;color:#347e79}
+.register-status.inactive-status{background:#f0edf2;color:#82798b}
+.text-action{color:#9f4b78}.icon-action.edit-action{color:#a97530;border-color:#f1d5a4;background:#fff9ef}
+.icon-action.deactivate-action{color:#bc5270;border-color:#f0c6d5;background:#fff5f8}
+.restore-action{color:#398c82}
+.type-price,.dashboard-register b{color:#a44d7b}
+.type-row{border-radius:12px}
+.traffic-toolbar{background:#fffafd!important;border-color:#eadfe9!important;border-radius:13px!important}
+.traffic-total{background:linear-gradient(135deg,#24203d,#49304f)!important;color:#fff!important;border-radius:12px!important}
+.traffic-total *{color:#fff!important}
+.traffic-summary{background:transparent!important}
+.traffic-table{border-color:#eadfe9;color:#332b42}
+.traffic-table th{background:#f8edf3!important;color:#956d88!important;border-bottom:1px solid #ead9e5!important;text-transform:uppercase;letter-spacing:.09em}
+.traffic-table td{border-bottom:1px solid #f0e8ef!important}
+.traffic-table tbody tr:hover{background:#fff2f7!important}
+.traffic-register{color:#57475e}
+.positive-money{color:#36877b!important}.negative-money{color:#c25476!important}
+.text-field{background:#fffafd;border-color:#e5d7e3;color:#30273d;border-radius:8px}
+.text-field:focus{border-color:#e78eb5;box-shadow:0 0 0 3px #ff6fae20}
+.field-label{color:#5d4c65}
+.sale-modal{background:#fffafd;border:1px solid #f1dce8;border-radius:14px;box-shadow:0 28px 90px #1c142c45}
+.modal-backdrop{background:rgba(22,17,37,.68);backdrop-filter:blur(7px)}
+.modal-placeholder{background:#fff2f7;border-color:#f0d4e2}
+.placeholder-icon{background:#ffe0ed;color:#a94e7a}
+.cancel-button{border-color:#e8dbe6;background:#fffafd;color:#77677c}
+.setting-switch.is-on{background:#ed76aa}
+.invoice-setting-card{background:linear-gradient(115deg,#fffafd,#fff4f8)}
+.invoice-setting-copy h2{color:#51334f}
+.guest-balance-tile{background:linear-gradient(115deg,#fffafd,#fff1f6);border-color:#edcfdf}
+.guest-balance-tile.is-positive>strong{color:#36877b}
+.guest-balance-tile.is-negative>strong{color:#c25476}
+.balance-detail-page{background:#fffafd}
+.balance-available{background:#f7eef4;border-color:#eadce7;color:#66536c}
+.balance-available strong{color:#9f4b78}
+.page-footer{border-color:#eadfe9;color:#a194a6}
+.repwise-toast{border:1px solid #f0d6e3;box-shadow:0 12px 32px #25162d20}
+@media(max-width:700px){
+ .sidebar{background:linear-gradient(180deg,#17182f,#30223d)}
+ h1{font-size:34px}
+ .live-clock{background:#fffafd}
+ .traffic-total{width:100%}
+}

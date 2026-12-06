@@ -106,7 +106,7 @@ export default function Home() {
     const editor=document.getElementById("guest-notes-editor");
     const guest=guests.find(item=>item.id===selectedGuestId);
     if(editor) editor.innerHTML=sanitizeGuestNotes(guest?.notes||"");
-  }, [selectedGuestId]);
+  }, [selectedGuestId, active]);
 
   useEffect(() => {
     let cancelled=false;
@@ -257,7 +257,23 @@ export default function Home() {
   function removeMovement(id:string){if(isDayOpen)setConfirmAction({kind:"movement",id});}
   function openDeposit(){const balance=selectedGuestId?guestBalance(selectedGuestId):0;setDepositAmount(balance<0?String(Math.abs(balance)):"");setDepositRegisterId(registers.find(r=>r.active)?.id||"");setDepositError("");setDepositOpen(true);}
   function saveDeposit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();const g=guests.find(x=>x.id===selectedGuestId),r=registers.find(x=>x.id===depositRegisterId&&x.active),n=Number(depositAmount);if(!g||!isDayOpen||!r||!Number.isSafeInteger(n)||n<=0){setDepositError("Adj meg érvényes összeget, és válassz aktív kasszát nyitott napon.");return;}const now=new Date(),id=crypto.randomUUID();const sale:Sale={id,guestId:g.id,guestName:g.name,sessionName:"Egyenlegfeltöltés",price:n,registerId:r.id,registerName:r.name,registerColor:r.color,createdAt:now.toISOString(),dateKey:todayKey,invoiced:false,invoicingRequired:invoiceRequired&&r.invoicingRequired!==false,paymentMethod:"cash"};setSales(xs=>[sale,...xs]);closeModal(()=>setDepositOpen(false));setToast("Egyenlegfeltöltés értékesítésként rögzítve.");}
-  function saveGuestNotes(guestId:string) { const editor=document.getElementById("guest-notes-editor"); const clean=sanitizeGuestNotes(editor?.innerHTML||guestNotesDraft); setGuestNotesDraft(clean); setGuests(items=>items.map(item=>item.id===guestId?{...item,notes:clean}:item)); setToast("Megjegyzések elmentve."); }
+  async function saveGuestNotes(guestId:string) {
+    const editor=document.getElementById("guest-notes-editor");
+    const clean=sanitizeGuestNotes(editor ? editor.innerHTML : guestNotesDraft);
+    const updatedGuests=guests.map(item=>item.id===guestId?{...item,notes:clean}:item);
+    setGuestNotesDraft(clean);
+    setGuests(updatedGuests);
+    try {
+      const snapshot={registers,sessionTypes,guests:updatedGuests,sales,day,dayHistory,movements,invoiceRequired};
+      const response=await fetch("/api/data",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:snapshot})});
+      if(!response.ok) throw new Error("Cloud save failed");
+      setCloudStatus("connected");
+      setToast("A megjegyzések sikeresen elmentve.");
+    } catch {
+      setCloudStatus("error");
+      setToast("A mentés nem sikerült a felhőbe. Ellenőrizd a kapcsolatot, majd próbáld újra.");
+    }
+  }
   function formatGuestNotes(command:"bold"|"italic"|"underline"|"foreColor",value?:string) { document.execCommand(command,false,value); }
   function openGuestCreate() {
     setEditingGuestId(null); setGuestName(""); setGuestPhone(""); setGuestEmail(""); setGuestAddress(""); setGuestError(""); setGuestEditorOpen(true);

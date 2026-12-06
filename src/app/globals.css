@@ -381,3 +381,15 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 .register-card-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
 .icon-action.edit-action{color:#b88a16;border:1px solid #e8d99e;background:#fffdf5}
 .icon-action.deactivate-action{color:#c14b4b;border:1px solid #e6c4c4;background:#fffafa}
+
+/* Vendég megjegyzések: egyszerű szövegszerkesztő */
+.guest-notes-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 10px;border:1px solid #e1e8df;border-bottom:0;border-radius:10px 10px 0 0;background:#f7faf6}
+.guest-notes-toolbar>button:not(.guest-notes-color){width:34px;height:32px;display:grid;place-items:center;border:1px solid #e0e7de;border-radius:7px;background:#fff;color:#405544;cursor:pointer}
+.guest-notes-toolbar>button:hover{background:#edf4e9}
+.guest-notes-color-label{margin:0 3px 0 8px;color:#788479;font-size:12px}
+.guest-notes-toolbar>.guest-notes-color{width:22px;height:22px;padding:3px;border:1px solid #dfe5df;border-radius:50%;background:#fff;cursor:pointer}
+.guest-notes-color span{display:block;width:100%;height:100%;border-radius:50%;background:var(--note-color)}
+.guest-notes-editor{width:100%;min-height:190px;resize:vertical;overflow:auto;padding:14px;border:1px solid #dfe5df;border-radius:0 0 10px 10px;outline:none;font:inherit;line-height:1.6;color:#26352b;background:#fcfdfb;box-sizing:border-box}
+.guest-notes-editor:focus{border-color:#9bb58e;box-shadow:0 0 0 3px #8bcf6520}
+.guest-notes-editor:empty:before{content:attr(data-placeholder);color:#9aa59a;pointer-events:none}
+.guest-notes-editor p{margin:0 0 8px}

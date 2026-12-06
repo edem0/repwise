@@ -102,6 +102,13 @@ export default function Home() {
   const [cloudStatus,setCloudStatus]=useState<"connecting"|"connected"|"offline"|"error">("connecting");
 
   useEffect(() => {
+    if (!selectedGuestId) return;
+    const editor=document.getElementById("guest-notes-editor");
+    const guest=guests.find(item=>item.id===selectedGuestId);
+    if(editor) editor.innerHTML=sanitizeGuestNotes(guest?.notes||"");
+  }, [selectedGuestId]);
+
+  useEffect(() => {
     let cancelled=false;
     const readLocal=()=>{
       const raw=(key:string)=>window.localStorage.getItem(key);
@@ -250,8 +257,8 @@ export default function Home() {
   function removeMovement(id:string){if(isDayOpen)setConfirmAction({kind:"movement",id});}
   function openDeposit(){const balance=selectedGuestId?guestBalance(selectedGuestId):0;setDepositAmount(balance<0?String(Math.abs(balance)):"");setDepositRegisterId(registers.find(r=>r.active)?.id||"");setDepositError("");setDepositOpen(true);}
   function saveDeposit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();const g=guests.find(x=>x.id===selectedGuestId),r=registers.find(x=>x.id===depositRegisterId&&x.active),n=Number(depositAmount);if(!g||!isDayOpen||!r||!Number.isSafeInteger(n)||n<=0){setDepositError("Adj meg érvényes összeget, és válassz aktív kasszát nyitott napon.");return;}const now=new Date(),id=crypto.randomUUID();const sale:Sale={id,guestId:g.id,guestName:g.name,sessionName:"Egyenlegfeltöltés",price:n,registerId:r.id,registerName:r.name,registerColor:r.color,createdAt:now.toISOString(),dateKey:todayKey,invoiced:false,invoicingRequired:invoiceRequired&&r.invoicingRequired!==false,paymentMethod:"cash"};setSales(xs=>[sale,...xs]);closeModal(()=>setDepositOpen(false));setToast("Egyenlegfeltöltés értékesítésként rögzítve.");}
-  function saveGuestNotes(guestId:string) { const clean=sanitizeGuestNotes(guestNotesDraft); setGuestNotesDraft(clean); setGuests(items=>items.map(item=>item.id===guestId?{...item,notes:clean}:item)); setToast("Megjegyzések elmentve."); }
-  function formatGuestNotes(command:"bold"|"italic"|"underline"|"foreColor",value?:string) { document.execCommand(command,false,value); const editor=document.getElementById("guest-notes-editor"); if(editor)setGuestNotesDraft(editor.innerHTML); }
+  function saveGuestNotes(guestId:string) { const editor=document.getElementById("guest-notes-editor"); const clean=sanitizeGuestNotes(editor?.innerHTML||guestNotesDraft); setGuestNotesDraft(clean); setGuests(items=>items.map(item=>item.id===guestId?{...item,notes:clean}:item)); setToast("Megjegyzések elmentve."); }
+  function formatGuestNotes(command:"bold"|"italic"|"underline"|"foreColor",value?:string) { document.execCommand(command,false,value); }
   function openGuestCreate() {
     setEditingGuestId(null); setGuestName(""); setGuestPhone(""); setGuestEmail(""); setGuestAddress(""); setGuestError(""); setGuestEditorOpen(true);
   }
@@ -393,7 +400,7 @@ export default function Home() {
                     <span className="guest-notes-color-label">Szövegszín</span>
                     {["#26352b","#c44747","#2873b9","#39834a","#9a6ac4","#d18a28"].map(color=><button key={color} type="button" className="guest-notes-color" style={{"--note-color":color} as React.CSSProperties} title={"Szövegszín: "+color} aria-label={"Szövegszín: "+color} onMouseDown={e=>e.preventDefault()} onClick={()=>formatGuestNotes("foreColor",color)}><span/></button>)}
                   </div>
-                  <div id="guest-notes-editor" className="guest-notes-editor" contentEditable suppressContentEditableWarning role="textbox" aria-label="Megjegyzések szerkesztése" aria-multiline="true" data-placeholder="Ide írhatod a vendéggel kapcsolatos fontos megjegyzéseket..." dangerouslySetInnerHTML={{__html:sanitizeGuestNotes(guestNotesDraft)}} onInput={e=>setGuestNotesDraft(e.currentTarget.innerHTML)}/>
+                  <div id="guest-notes-editor" className="guest-notes-editor" contentEditable suppressContentEditableWarning role="textbox" aria-label="Megjegyzések szerkesztése" aria-multiline="true" data-placeholder="Ide írhatod a vendéggel kapcsolatos fontos megjegyzéseket..." onInput={e=>setGuestNotesDraft(e.currentTarget.innerHTML)}/>
                   <div style={{display:"flex",justifyContent:"flex-end",marginTop:12}}><button type="button" className="primary-button" onClick={()=>saveGuestNotes(guest.id)}>Mentés</button></div>
                 </section>}
                 {balancePage&&<section className="balance-detail-page"><div className="balance-detail-heading"><button className="secondary-button" onClick={()=>setBalancePage(false)}><ArrowLeft size={16}/> Vissza</button><div><h2>Aktuális egyenleg</h2><strong className={balance<0?"negative-money":balance>0?"positive-money":"is-zero"}>{money.format(balance)}</strong></div><button type="button" className="secondary-button balance-history-button" onClick={()=>setBalanceHistory(true)}><History size={16}/> Egyenlegváltozások</button></div>{balanceHistory?([...ledger].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).map(x=><article className="balance-entry-row" key={x.id}><div className="balance-entry-copy"><strong>{x.description}</strong><span>{new Date(x.createdAt).toLocaleString("hu-HU")}</span></div><b className={x.amount<0?"negative-money":"positive-money"}>{x.amount>0?"+":""}{money.format(x.amount)}</b></article>)):(currentLedger.length?currentLedger.map(x=><article className="balance-entry-row" key={x.id}><div className="balance-entry-copy"><strong>{x.description}</strong><span>{new Date(x.createdAt).toLocaleString("hu-HU")}</span></div><b className={x.amount<0?"negative-money":"positive-money"}>{x.amount>0?"+":""}{money.format(x.amount)}</b></article>):<div className="empty-sales"><span>Az aktuális egyenleghez még nincs megjeleníthető tétel.</span></div>)}</section>}

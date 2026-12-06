@@ -1,0 +1,457 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  Activity, Archive, Ban, ArrowDownLeft, Bell, CalendarDays, ChevronDown, ChevronRight,
+  CircleHelp, Clock3, FileText, LayoutDashboard, Menu, Plus, Settings, Users,
+  Wallet, X, Pencil, Power, Check, Palette, Search, Trash2, History, ArrowLeft,
+} from "lucide-react";
+
+type CashRegister = { id: string; name: string; color: string; active: boolean; invoicingRequired?: boolean };
+type SessionType = { id: string; name: string; price: number; active: boolean };
+type Guest = { id: string; name: string; phone: string; email: string; address: string };
+type Sale = { id:string; guestId:string; guestName:string; sessionName:string; price:number; registerId:string; registerName:string; registerColor:string; createdAt:string; dateKey:string; invoiced:boolean; invoicingRequired?:boolean; paymentMethod?:"cash"|"balance"|"mixed"; balanceAmount?:number; registerAmount?:number };
+type DayRecord = { dateKey:string; openedAt:string; closedAt:string|null; opening:Record<string,number>; closing:Record<string,number>|null };
+type MoneyMovement = { id:string; registerId:string; registerName:string; amount:number; note:string; createdAt:string; dateKey:string };
+const nav = [
+  { label: "Főoldal", icon: LayoutDashboard },
+  { label: "Napi bevételek", icon: Wallet, children: ["Forgalom", "Előzmények"] },
+  { label: "Számlázás", icon: FileText },
+  { label: "Pénzmozgások", icon: ArrowDownLeft },
+  { label: "Zárások", icon: Archive },
+  { label: "Vendégek", icon: Users },
+  { label: "Beállítások", icon: Settings, children: ["Kasszák", "Bérletek", "Számlák"] },
+];
+const colors = [
+  { value: "#8bcf65", label: "Zöld" },
+  { value: "#62b6a2", label: "Türkiz" },
+  { value: "#6d9ee8", label: "Kék" },
+  { value: "#a58be0", label: "Lila" },
+  { value: "#e5a15d", label: "Narancs" },
+  { value: "#e47e91", label: "Rózsaszín" },
+  { value: "#d3b84e", label: "Sárga" },
+  { value: "#8d9aa2", label: "Szürke" },
+];
+const money = new Intl.NumberFormat("hu-HU", { style: "currency", currency: "HUF", maximumFractionDigits: 0 });
+
+export default function Home() {
+  const [active, setActive] = useState("Főoldal");
+  const [expanded, setExpanded] = useState<string[]>([]);
+  const [saleOpen, setSaleOpen] = useState(false);
+  const [sales,setSales]=useState<Sale[]>([]);
+  const [balanceEntries,setBalanceEntries]=useState<{id:string;guestId:string;amount:number;description:string;createdAt:string}[]>([]);
+  const [balancePage,setBalancePage]=useState(false); const [balanceHistory,setBalanceHistory]=useState(false);
+  const [salePaymentMethod,setSalePaymentMethod]=useState<"cash"|"balance"|"mixed">("cash");
+  const [balancePartAmount,setBalancePartAmount]=useState("0");
+  const [depositOpen,setDepositOpen]=useState(false); const [depositAmount,setDepositAmount]=useState(""); const [depositRegisterId,setDepositRegisterId]=useState(""); const [depositError,setDepositError]=useState("");
+  const [editingSaleId,setEditingSaleId]=useState<string|null>(null);
+  const [day,setDay]=useState<DayRecord|null>(null);
+  const [dayHistory,setDayHistory]=useState<DayRecord[]>([]);
+  const [selectedLogDate,setSelectedLogDate]=useState<string|null>(null);
+  const [dayModal,setDayModal]=useState<"open"|"close"|null>(null);
+  const [closedDayNotice,setClosedDayNotice]=useState(false);
+  const [dayAmounts,setDayAmounts]=useState<Record<string,string>>({});
+  const [saleGuestId,setSaleGuestId]=useState("");
+  const [saleTypeId,setSaleTypeId]=useState("");
+  const [saleRegisterId,setSaleRegisterId]=useState("");
+  const [toast,setToast]=useState("");
+  const [saleError,setSaleError]=useState("");
+  const [mobileNav, setMobileNav] = useState(false);
+  const [registers, setRegisters] = useState<CashRegister[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [color, setColor] = useState(colors[0].value);
+  const [registerInvoicingRequired,setRegisterInvoicingRequired]=useState(true);
+  const [error, setError] = useState("");
+  const [sessionTypes, setSessionTypes] = useState<SessionType[]>([]);
+  const [typeEditorOpen, setTypeEditorOpen] = useState(false);
+  const [editingTypeId, setEditingTypeId] = useState<string | null>(null);
+  const [typeName, setTypeName] = useState("");
+  const [typePrice, setTypePrice] = useState("");
+  const [typeError, setTypeError] = useState("");
+  const [guests, setGuests] = useState<Guest[]>([]);
+  const [guestSearch, setGuestSearch] = useState("");
+  const [guestEditorOpen, setGuestEditorOpen] = useState(false);
+  const [editingGuestId, setEditingGuestId] = useState<string | null>(null);
+  const [guestName, setGuestName] = useState("");
+  const [guestPhone, setGuestPhone] = useState("");
+  const [guestEmail, setGuestEmail] = useState("");
+  const [guestAddress, setGuestAddress] = useState("");
+  const [guestError, setGuestError] = useState("");
+  const [selectedGuestId, setSelectedGuestId] = useState<string | null>(null);
+  const [movements,setMovements]=useState<MoneyMovement[]>([]);
+  const [movementOpen,setMovementOpen]=useState(false);
+  const [movementRegisterId,setMovementRegisterId]=useState("");
+  const [movementAmount,setMovementAmount]=useState("");
+  const [movementNote,setMovementNote]=useState("");
+  const [movementDirection,setMovementDirection]=useState<"deposit"|"withdrawal">("deposit");
+  const [movementError,setMovementError]=useState("");
+  const [editingMovementId,setEditingMovementId]=useState<string|null>(null);
+  const [trafficDate,setTrafficDate]=useState(new Date().toLocaleDateString("sv-SE"));
+  const [invoiceRequired,setInvoiceRequired]=useState(true);
+  const [confirmAction,setConfirmAction]=useState<{kind:"sale"|"movement"|"invoice";id:string}|null>(null);
+  const [saleDayWarning,setSaleDayWarning]=useState(false);
+  const [modalClosing,setModalClosing]=useState(false);
+  const [budapestTime,setBudapestTime]=useState(()=>new Intl.DateTimeFormat("hu-HU",{timeZone:"Europe/Budapest",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date()));
+
+  const [cloudReady,setCloudReady]=useState(false);
+  const [cloudStatus,setCloudStatus]=useState<"connecting"|"connected"|"offline"|"error">("connecting");
+
+  useEffect(() => {
+    const raw=(key:string)=>window.localStorage.getItem(key);
+    const registers=raw("repwise-playground-registers-v1"),types=raw("repwise-playground-session-types-v1"),guests=raw("repwise-playground-guests-v1"),sales=raw("repwise-playground-sales-v1"),day=raw("repwise-playground-day-v1"),history=raw("repwise-playground-day-history-v1"),movements=raw("repwise-playground-movements-v1"),invoice=raw("repwise-playground-invoice-required-v1");
+    const data={registers:registers?JSON.parse(registers):[],sessionTypes:types?JSON.parse(types):[],guests:guests?JSON.parse(guests):[],sales:sales?JSON.parse(sales):[],day:day?JSON.parse(day):null,dayHistory:history?JSON.parse(history):[],movements:movements?JSON.parse(movements):[],invoiceRequired:invoice===null?true:invoice==="true"};
+    setRegisters(data.registers);setSessionTypes(data.sessionTypes);setGuests(data.guests);setSales(data.sales);setDay(data.day);setDayHistory(data.dayHistory);setMovements(data.movements);setInvoiceRequired(data.invoiceRequired);
+    setCloudReady(false);setCloudStatus("offline");setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (loaded) window.localStorage.setItem("repwise-playground-registers-v1", JSON.stringify(registers));
+  }, [registers, loaded]);
+
+  useEffect(() => {
+    if (loaded) window.localStorage.setItem("repwise-playground-session-types-v1", JSON.stringify(sessionTypes));
+  }, [sessionTypes, loaded]);
+
+  useEffect(() => {
+    if (loaded) window.localStorage.setItem("repwise-playground-guests-v1", JSON.stringify(guests));
+  }, [guests, loaded]);
+
+  useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-playground-sales-v1",JSON.stringify(sales));},[sales,loaded]);
+  useEffect(()=>{if(!loaded)return;const derived=sales.flatMap(sale=>{if(sale.sessionName==="Egyenlegfeltöltés")return [{id:sale.id,guestId:sale.guestId,amount:sale.price,description:"Egyenlegfeltöltés",createdAt:sale.createdAt}];const amount=sale.balanceAmount??(sale.paymentMethod==="balance"?sale.price:0);return amount>0?[{id:sale.id+":balance",guestId:sale.guestId,amount:-amount,description:"Értékesítés egyenlegből: "+sale.sessionName,createdAt:sale.createdAt}]:[];});setBalanceEntries(derived);window.localStorage.setItem("repwise-playground-balance-entries-v1",JSON.stringify(derived));},[sales,loaded]);
+  useEffect(()=>{if(loaded){if(day)window.localStorage.setItem("repwise-playground-day-v1",JSON.stringify(day));else window.localStorage.removeItem("repwise-playground-day-v1");}},[day,loaded]);
+  useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-playground-day-history-v1",JSON.stringify(dayHistory));},[dayHistory,loaded]);
+  useEffect(()=>{if(loaded&&day?.closedAt)setDayHistory(xs=>xs.some(x=>x.dateKey===day.dateKey)?xs:[...xs,day]);},[loaded,day]);
+  useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-playground-movements-v1",JSON.stringify(movements));},[movements,loaded]);
+  useEffect(()=>{
+    if(!loaded)return;
+    const snapshot={registers,sessionTypes,guests,sales,day,dayHistory,movements,invoiceRequired};
+    window.localStorage.setItem("repwise-playground-registers-v1",JSON.stringify(registers));
+    window.localStorage.setItem("repwise-playground-session-types-v1",JSON.stringify(sessionTypes));
+    window.localStorage.setItem("repwise-playground-guests-v1",JSON.stringify(guests));
+    window.localStorage.setItem("repwise-playground-sales-v1",JSON.stringify(sales));
+    if(day)window.localStorage.setItem("repwise-playground-day-v1",JSON.stringify(day));else window.localStorage.removeItem("repwise-playground-day-v1");
+    window.localStorage.setItem("repwise-playground-day-history-v1",JSON.stringify(dayHistory));
+    window.localStorage.setItem("repwise-playground-movements-v1",JSON.stringify(movements));
+    window.localStorage.setItem("repwise-playground-invoice-required-v1",String(invoiceRequired));
+    if(!cloudReady)return;
+    const timer=window.setTimeout(async()=>{
+      try{
+        const response=await fetch("/api/data",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:snapshot})});
+        if(!response.ok)throw new Error("Cloud save failed");
+        setCloudStatus("connected");
+      }catch{setCloudStatus("error");}
+    },800);
+    return()=>window.clearTimeout(timer);
+  },[registers,sessionTypes,guests,sales,day,dayHistory,movements,invoiceRequired,loaded,cloudReady]);
+  function closeModal(action:()=>void){setModalClosing(true);window.setTimeout(()=>{action();setModalClosing(false);},180);}
+  useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(""),4000);return()=>window.clearTimeout(timer);},[toast]);
+  useEffect(()=>{const update=()=>setBudapestTime(new Intl.DateTimeFormat("hu-HU",{timeZone:"Europe/Budapest",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date()));update();const timer=window.setInterval(update,1000);return()=>window.clearInterval(timer);},[]);
+  useEffect(()=>{const onKeyDown=(event:KeyboardEvent)=>{if(event.key!=="F2"||event.repeat)return;const target=event.target as HTMLElement|null;if(target?.closest("input,textarea,select,[contenteditable=true],[role=dialog]"))return;event.preventDefault();setEditingSaleId(null);setSaleGuestId("");setSaleTypeId("");setSaleRegisterId("");setSalePaymentMethod("cash");setSaleError("");setSaleOpen(true);};window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown);},[]);
+  const todayKey=new Date().toLocaleDateString("sv-SE");
+  const todaySales=sales.filter(x=>x.dateKey===todayKey);
+  const cashSales=(items:Sale[])=>items.filter(x=>x.paymentMethod!=="balance");
+  const registerSaleAmount=(items:Sale[],id:string)=>cashSales(items).filter(x=>x.registerId===id).reduce((a,x)=>a+(x.registerAmount??x.price),0);
+  const salePaymentLabel=(x:Sale)=>x.paymentMethod==="balance"?"Egyenleg":x.paymentMethod==="mixed"?money.format(x.balanceAmount||0)+" egyenleg + "+money.format(x.registerAmount||0)+" "+x.registerName:x.registerName;
+  const guestBalance=(id:string)=>balanceEntries.filter(x=>x.guestId===id).reduce((a,x)=>a+x.amount,0);
+  const guestLedger=(id:string)=>balanceEntries.filter(x=>x.guestId===id).sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
+  const selectedSales=sales.filter(x=>x.dateKey===trafficDate).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  const selectedMovements=movements.filter(x=>x.dateKey===trafficDate).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  const trafficDay=dayHistory.find(x=>x.dateKey===trafficDate)||(day?.dateKey===trafficDate?day:null);
+  const logDays=[...dayHistory].sort((a,b)=>b.dateKey.localeCompare(a.dateKey));
+  const selectedLogDay=selectedLogDate?logDays.find(x=>x.dateKey===selectedLogDate)||null:null;
+  const logSales=selectedLogDate?sales.filter(x=>x.dateKey===selectedLogDate):[];
+  const logMovements=selectedLogDate?movements.filter(x=>x.dateKey===selectedLogDate):[];
+  const movementNet=(id:string)=>movements.filter(x=>x.registerId===id&&x.dateKey===todayKey).reduce((a,x)=>a+x.amount,0);
+  const isDayOpen=Boolean(day&&day.dateKey===todayKey&&!day.closedAt);
+  function openDayDialog(mode:"open"|"close"){
+    if(mode==="open" && day?.dateKey===todayKey && day.closedAt){setClosedDayNotice(true);return;}
+    if(mode==="open" && day && !day.closedAt && day.dateKey!==todayKey){
+      setToast("Az előző nap még nincs lezárva. Előbb azt kell lezárnod.");
+      return;
+    }
+    const values:Record<string,string>={};
+    registers.filter(r=>r.active).forEach(r=>{const expected=(day?.opening[r.id]||0)+registerSaleAmount(todaySales,r.id)+movementNet(r.id);values[r.id]=mode==="close"?String(expected):"";});
+    setDayAmounts(values);setDayModal(mode);
+  }
+  function saveDay(e:React.FormEvent<HTMLFormElement>){
+    e.preventDefault();const activeRegisters=registers.filter(r=>r.active);
+    if(!activeRegisters.length){setToast("Előbb hozz létre legalább egy aktív kasszát.");closeModal(()=>setDayModal(null));return;}
+    const vals:Record<string,number>={};activeRegisters.forEach(r=>{const raw=dayAmounts[r.id]?.trim();const expected=(day?.opening[r.id]||0)+registerSaleAmount(todaySales,r.id)+movementNet(r.id);vals[r.id]=raw?Number(raw):(dayModal==="close"?expected:0);});
+    if(dayModal==="open"){if(day?.dateKey===todayKey){setToast("A mai nap már meg volt nyitva. Újabb nyitás nem lehetséges.");closeModal(()=>setDayModal(null));return;}setDay({dateKey:todayKey,openedAt:new Date().toISOString(),closedAt:null,opening:vals,closing:null});setToast("A nap sikeresen megnyitva!");}
+    else if(day){
+      if(invoiceRequired&&todaySales.some(x=>x.invoicingRequired!==false&&!x.invoiced)){setSaleError("A nap nem zárható le, mert számlázatlan értékesítés van!");setActive("Számlázás");closeModal(()=>setDayModal(null));return;}
+      const mismatch=activeRegisters.some(r=>vals[r.id]!==((day.opening[r.id]||0)+registerSaleAmount(todaySales,r.id)+movementNet(r.id)));
+      const closedRecord={...day,closedAt:new Date().toISOString(),closing:vals};setDay(closedRecord);setDayHistory(xs=>[...xs.filter(x=>x.dateKey!==closedRecord.dateKey),closedRecord]);setToast(mismatch?"A nap sikeresen lezárva, eltéréssel.":"A nap sikeresen lezárva!");
+    }closeModal(()=>setDayModal(null));
+  }
+  function createSale(e:React.FormEvent<HTMLFormElement>){
+    e.preventDefault();
+    const g=guests.find(x=>x.id===saleGuestId),t=sessionTypes.find(x=>x.id===saleTypeId),r=registers.find(x=>x.id===saleRegisterId);
+    const enteredBalanceAmount=Number(balancePartAmount),balanceOnly=salePaymentMethod==="balance"&&!r,balanceAmount=balanceOnly?(t?.price||0):enteredBalanceAmount,registerAmount=(t?.price||0)-balanceAmount;
+    if(!g||!t||!Number.isSafeInteger(enteredBalanceAmount)||enteredBalanceAmount<0||enteredBalanceAmount>t.price||registerAmount>0&&!r||(!editingSaleId&&!isDayOpen)){setSaleError("Válassz érvényes egyenlegösszeget és a fennmaradó részhez kasszát.");return;}
+    const previous=editingSaleId?sales.find(x=>x.id===editingSaleId):undefined;
+    const paymentMethod=balanceAmount===t.price?"balance":balanceAmount>0?"mixed":"cash";
+    const sale:Sale={id:previous?.id||crypto.randomUUID(),guestId:g.id,guestName:g.name,sessionName:t.name,price:t.price,registerId:registerAmount>0?r!.id:"",registerName:registerAmount>0?r!.name:"Egyenleg",registerColor:registerAmount>0?r!.color:"#8d9aa2",createdAt:previous?.createdAt||new Date().toISOString(),dateKey:previous?.dateKey||todayKey,invoiced:previous?.invoiced||false,invoicingRequired:invoiceRequired&&paymentMethod!=="balance"&&(r?.invoicingRequired!==false),paymentMethod,balanceAmount,registerAmount};
+    if(previous)setSales(xs=>xs.map(x=>x.id===previous.id?sale:x));else setSales(xs=>[sale,...xs]);
+    closeModal(()=>setSaleOpen(false));setEditingSaleId(null);setSaleGuestId("");setSaleTypeId("");setSaleRegisterId("");setSalePaymentMethod("cash");setBalancePartAmount("0");setSaleError("");setToast(previous?"Tranzakció módosítva.":"Tranzakció rögzítve.");
+  }
+  function editSale(item:Sale){if(item.invoiced||(day?.dateKey===item.dateKey&&Boolean(day.closedAt))){setToast("A számlázott vagy lezárt tranzakció nem szerkeszthető.");return;}if(item.sessionName==="Egyenlegfeltöltés"){setToast("Az egyenlegfeltöltés módosítása jelenleg nem támogatott.");return;}setEditingSaleId(item.id);setSaleGuestId(item.guestId);setSaleTypeId(sessionTypes.find(t=>t.name===item.sessionName)?.id||"");setSaleRegisterId(item.registerId);const amount=item.balanceAmount??(item.paymentMethod==="balance"?item.price:0);setBalancePartAmount(String(amount));setSalePaymentMethod(amount===item.price?"balance":amount>0?"mixed":"cash");setSaleError("");setSaleOpen(true);}
+  function deleteSale(item:Sale){if(item.invoiced||(day?.dateKey===item.dateKey&&Boolean(day.closedAt))){setToast("A számlázott vagy lezárt tranzakció nem törölhető.");return;}setConfirmAction({kind:"sale",id:item.id});}
+  function markInvoiced(id:string){setSales(xs=>xs.map(x=>x.id===id?{...x,invoiced:true}:x));}
+  function startMovement(item?:MoneyMovement){
+    setEditingMovementId(item?.id||null);setMovementRegisterId(item?.registerId||registers.find(r=>r.active)?.id||"");setMovementAmount(item?String(Math.abs(item.amount)):"");setMovementNote(item?.note||"");setMovementDirection(item&&item.amount<0?"withdrawal":"deposit");setMovementError("");setMovementOpen(true);
+  }
+  function saveMovement(e:React.FormEvent<HTMLFormElement>){
+    e.preventDefault();const r=registers.find(x=>x.id===movementRegisterId&&x.active);const n=Number(movementAmount.trim());
+    if(!isDayOpen){setMovementError("Pénzmozgás csak nyitott napon rögzíthető.");return;}
+    if(!r){setMovementError("Válassz aktív kasszát.");return;}
+    if(!/^\d+$/.test(movementAmount.trim())||!Number.isSafeInteger(n)||n<=0){setMovementError("Adj meg pozitív egész összeget.");return;}
+    if(!movementNote.trim()){setMovementError("A megjegyzés kötelező.");return;}
+    const now=new Date(),amount=movementDirection==="deposit"?n:-n;
+    if(editingMovementId)setMovements(xs=>xs.map(x=>x.id===editingMovementId?{...x,registerId:r.id,registerName:r.name,amount,note:movementNote.trim()}:x));
+    else setMovements(xs=>[{id:crypto.randomUUID(),registerId:r.id,registerName:r.name,amount,note:movementNote.trim(),createdAt:now.toISOString(),dateKey:todayKey},...xs]);
+    closeModal(()=>setMovementOpen(false));setToast("Pénzmozgás mentve.");
+  }
+  function removeMovement(id:string){if(isDayOpen)setConfirmAction({kind:"movement",id});}
+  function openDeposit(){const balance=selectedGuestId?guestBalance(selectedGuestId):0;setDepositAmount(balance<0?String(Math.abs(balance)):"");setDepositRegisterId(registers.find(r=>r.active)?.id||"");setDepositError("");setDepositOpen(true);}
+  function saveDeposit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();const g=guests.find(x=>x.id===selectedGuestId),r=registers.find(x=>x.id===depositRegisterId&&x.active),n=Number(depositAmount);if(!g||!isDayOpen||!r||!Number.isSafeInteger(n)||n<=0){setDepositError("Adj meg érvényes összeget, és válassz aktív kasszát nyitott napon.");return;}const now=new Date(),id=crypto.randomUUID();const sale:Sale={id,guestId:g.id,guestName:g.name,sessionName:"Egyenlegfeltöltés",price:n,registerId:r.id,registerName:r.name,registerColor:r.color,createdAt:now.toISOString(),dateKey:todayKey,invoiced:false,invoicingRequired:invoiceRequired&&r.invoicingRequired!==false,paymentMethod:"cash"};setSales(xs=>[sale,...xs]);closeModal(()=>setDepositOpen(false));setToast("Egyenlegfeltöltés értékesítésként rögzítve.");}
+  function openGuestCreate() {
+    setEditingGuestId(null); setGuestName(""); setGuestPhone(""); setGuestEmail(""); setGuestAddress(""); setGuestError(""); setGuestEditorOpen(true);
+  }
+  function openGuestEdit(item: Guest) {
+    setEditingGuestId(item.id); setGuestName(item.name); setGuestPhone(item.phone); setGuestEmail(item.email); setGuestAddress(item.address); setGuestError(""); setGuestEditorOpen(true);
+  }
+  function saveGuest(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const clean = guestName.trim();
+    if (!clean) { setGuestError("A vendég neve kötelező."); return; }
+    const data = { name: clean, phone: guestPhone.trim(), email: guestEmail.trim(), address: guestAddress.trim() };
+    if (editingGuestId) setGuests((items) => items.map((item) => item.id === editingGuestId ? { ...item, ...data } : item));
+    else setGuests((items) => [...items, { id: crypto.randomUUID(), ...data }]);
+    closeModal(()=>setGuestEditorOpen(false));
+  }
+
+  function toggle(label: string) {
+    setExpanded((current) => current.includes(label) ? current.filter((item) => item !== label) : [...current, label]);
+  }
+  function openCreate() {
+    setEditingId(null); setName(""); setColor(colors[0].value); setRegisterInvoicingRequired(true); setError(""); setEditorOpen(true);
+  }
+  function openEdit(item: CashRegister) {
+    setEditingId(item.id); setName(item.name); setColor(item.color); setRegisterInvoicingRequired(item.invoicingRequired!==false); setError(""); setEditorOpen(true);
+  }
+  function saveRegister(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const clean = name.trim();
+    if (!clean) { setError("Adj nevet a kasszának."); return; }
+    if (registers.some((item) => item.name.toLocaleLowerCase("hu") === clean.toLocaleLowerCase("hu") && item.id !== editingId)) {
+      setError("Már létezik ilyen nevű kassza."); return;
+    }
+    if (editingId) {
+      setRegisters((items) => items.map((item) => item.id === editingId ? { ...item, name: clean, color } : item));
+    } else {
+      setRegisters((items) => [...items, { id: crypto.randomUUID(), name: clean, color, active: true, invoicingRequired:registerInvoicingRequired }]);
+    }
+    closeModal(()=>setEditorOpen(false));
+  }
+  function toggleRegister(id: string) {
+    setRegisters((items) => items.map((item) => item.id === id ? { ...item, active: !item.active } : item));
+  }
+  function openTypeCreate() { setEditingTypeId(null); setTypeName(""); setTypePrice(""); setTypeError(""); setTypeEditorOpen(true); }
+  function openTypeEdit(item: SessionType) { setEditingTypeId(item.id); setTypeName(item.name); setTypePrice(String(item.price)); setTypeError(""); setTypeEditorOpen(true); }
+  function saveType(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const clean = typeName.trim(); const parsed = Number(typePrice.trim());
+    if (!clean) { setTypeError("Adj nevet az alkalomtípusnak."); return; }
+    if (!/^\d+$/.test(typePrice.trim()) || !Number.isSafeInteger(parsed) || parsed < 0) { setTypeError("Az ár egész szám legyen, legalább 0 Ft."); return; }
+    if (sessionTypes.some((item) => item.name.toLocaleLowerCase("hu") === clean.toLocaleLowerCase("hu") && item.id !== editingTypeId)) { setTypeError("Már létezik ilyen nevű alkalomtípus."); return; }
+    if (editingTypeId) setSessionTypes((items) => items.map((item) => item.id === editingTypeId ? { ...item, name: clean, price: parsed } : item));
+    else setSessionTypes((items) => [...items, { id: crypto.randomUUID(), name: clean, price: parsed, active: true }]);
+    closeModal(()=>setTypeEditorOpen(false));
+  }
+  function toggleType(id: string) { setSessionTypes((items) => items.map((item) => item.id === id ? { ...item, active: !item.active } : item)); }
+
+  return (
+    <main className="app-shell">
+      <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
+        <div className="brand"><div className="brand-mark"><Activity size={23} strokeWidth={3} /></div><span>Repwise</span><button className="mobile-close icon-button" onClick={() => setMobileNav(false)} aria-label="Menü bezárása"><X size={19} /></button></div>
+        <div className="workspace-label">MUNKATERÜLET</div>
+        <nav className="nav-list">
+          {nav.map((item) => {
+            const Icon = item.icon; const isExpanded = expanded.includes(item.label); const hasChildren = Boolean(item.children);
+            return <div key={item.label}>
+              <button className={`nav-item ${active === item.label ? "nav-active" : ""}`} onClick={() => hasChildren ? toggle(item.label) : (setActive(item.label), setMobileNav(false))}>
+                <Icon size={18} strokeWidth={1.9} /><span>{item.label}</span>{hasChildren && <ChevronDown className={isExpanded ? "chevron-rotated" : ""} size={16} />}
+              </button>
+              {hasChildren && isExpanded && <div className="subnav">{item.children?.map((child) =>
+                <button key={child} className={`subnav-item ${active === child ? "subnav-active" : ""}`} onClick={() => { setActive(child); setMobileNav(false); }}>
+                  <span className="subnav-dot" />{child}
+                </button>)}</div>}
+            </div>;
+          })}
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="profile-row"><div className="avatar">GÁ</div><div className="profile-copy"><strong>Gyuris Ádám</strong><span>Személyi edző</span></div><Power size={16}/></div>
+        </div>
+      </aside>
+      {mobileNav && <button className="mobile-scrim" onClick={() => setMobileNav(false)} aria-label="Menü bezárása" />}
+      <section className="main-area">
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:14,flexWrap:"wrap",padding:"12px 22px",background:"#fff7e8",borderBottom:"1px solid #f0dfbd",color:"#805b20"}}>
+          <div style={{display:"flex",alignItems:"center",gap:10,fontSize:13}}><strong style={{fontSize:14}}>TESZTMÓD · PLAYGROUND</strong><span style={{color:"#987c4c"}}>Az itt végzett műveletek csak ezen a böngészőn tárolódnak, az éles adatbázist nem érintik.</span></div>
+          <a href="/" style={{color:"#315d2a",fontWeight:750,fontSize:13,textDecoration:"none",whiteSpace:"nowrap"}}>← Vissza az éles Repwise-ba</a>
+        </div>
+        <header className="topbar">
+          <button className="mobile-menu icon-button" onClick={() => setMobileNav(true)} aria-label="Menü megnyitása"><Menu size={21} /></button>
+          <div className="breadcrumb"><span>Repwise</span><ChevronRight size={15} /><strong>{active}</strong></div>
+          <div className="top-actions"><button className="date-chip"><CalendarDays size={16} />2026. november 30.</button><button className="icon-button notification-button" aria-label="Értesítések"><Bell size={18} /><i /></button><button className="primary-button" onClick={() => {if(!isDayOpen){setSaleDayWarning(true);return;}setSaleError("");setSaleOpen(true);}}><Plus size={18} />Értékesítés</button></div>
+        </header>
+
+        {active === "Számlázás" ? (<div className="page-content settings-page"><div className="page-heading"><div><div className="eyebrow">NAPI ADMINISZTRÁCIÓ</div><h1>Számlázás</h1><p className="muted">A mai számlázatlan értékesítések.</p></div></div>{todaySales.filter(x=>x.invoicingRequired!==false&&!x.invoiced).length?<div className="type-list">{todaySales.filter(x=>x.invoicingRequired!==false&&!x.invoiced).map(x=><article className="type-row" key={x.id}><div className="type-main"><strong>{x.guestName}</strong><span>{x.sessionName} · {new Date(x.createdAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</span></div><b className="type-price">{money.format(x.price)}</b><button className="primary-button" onClick={()=>setConfirmAction({kind:"invoice",id:x.id})}>Kiállítás</button></article>)}</div>:<div className="empty-sales"><div className="empty-sales-icon"><Check size={20}/></div><span>Ma nincs számlázatlan értékesítés.</span></div>}</div>
+        ) : active === "Forgalom" ? (<div className="page-content settings-page">
+          <div className="page-heading"><div><div className="eyebrow">NAPI BEVÉTELEK</div><h1>Forgalom</h1><p className="muted">Részletes értékesítési napló és kasszánkénti összesítés.</p></div></div>
+          <div className="traffic-toolbar"><label className="traffic-date-label">Vizsgált nap<input type="date" className="text-field" value={trafficDate} onChange={e=>setTrafficDate(e.target.value)}/></label><div className="traffic-total"><span>Értékesítések összesen</span><strong>{money.format(cashSales(selectedSales).reduce((a,x)=>a+(x.registerAmount??x.price),0))}</strong></div></div>
+          <section className="traffic-summary"><div className="section-heading"><div><h2>Kasszánkénti összesítő</h2><p className="muted">Nyitó, értékesítés, befizetés, kivét és záróösszeg.</p></div></div>
+            <div className="table-scroll"><table className="traffic-table"><thead><tr><th>Kassza</th><th>Nyitó</th><th>Értékesítés</th><th>Befizetés</th><th>Kivét</th><th>Elméleti záró</th><th>Tényleges záró</th></tr></thead><tbody>{registers.filter(r=>r.active||selectedSales.some(x=>x.registerId===r.id)||selectedMovements.some(x=>x.registerId===r.id)).map(r=>{const opening=trafficDay?.opening[r.id]||0;const rs=registerSaleAmount(selectedSales,r.id);const ms=selectedMovements.filter(x=>x.registerId===r.id);const plus=ms.filter(x=>x.amount>0).reduce((a,x)=>a+x.amount,0);const minus=ms.filter(x=>x.amount<0).reduce((a,x)=>a+Math.abs(x.amount),0);const closing=trafficDay?.closedAt?trafficDay.closing?.[r.id]:undefined;return <tr key={r.id}><td><span className="traffic-register"><i style={{background:r.color}}/>{r.name}{!r.active&&<small>Inaktív</small>}</span></td><td>{money.format(opening)}</td><td>{money.format(rs)}</td><td className="positive-money">{money.format(plus)}</td><td className="negative-money">{money.format(minus)}</td><td><strong>{money.format(opening+rs+plus-minus)}</strong></td><td>{closing===undefined?"—":money.format(closing)}</td></tr>})}</tbody></table></div>
+          </section>
+          <section className="traffic-summary"><div className="section-heading"><div><h2>Értékesítések</h2><p className="muted">{selectedSales.length} tranzakció · legújabb elöl</p></div></div>
+          {selectedSales.length?<div className="table-scroll"><table className="traffic-table"><thead><tr><th>Időpont</th><th>Vendég</th><th>Alkalomtípus</th><th>Kassza</th><th>Összeg</th><th>Számlázás</th></tr></thead><tbody>{selectedSales.map(x=><tr key={x.id}><td>{new Date(x.createdAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</td><td><strong>{x.guestName}</strong></td><td>{x.sessionName}</td><td><span className="traffic-register"><i style={{background:x.paymentMethod==="balance"?"#92999b":x.registerColor||"#8d9aa2"}}/>{salePaymentLabel(x)}</span></td><td><strong>{money.format(x.price)}</strong></td><td>{x.invoicingRequired===false?"-":<span className={x.invoiced?"invoice-pill invoiced":"invoice-pill pending"}>{x.invoiced?"Számlázva":"Számlázatlan"}</span>}</td></tr>)}</tbody></table></div>:<div className="empty-sales"><div className="empty-sales-icon"><FileText size={20}/></div><span>A kiválasztott napon nem történt értékesítés.</span></div>}</section>
+        </div>
+        ) : active === "Pénzmozgások" ? (<div className="page-content settings-page movement-page">
+          <div className="page-heading"><div><div className="eyebrow">KASSZAMŰVELETEK</div><h1>Pénzmozgások</h1><p className="muted">Befizetések és kasszából történő kivétek.</p></div><button className="primary-button" onClick={()=>startMovement()} disabled={!isDayOpen}><Plus size={18}/>Új pénzmozgás</button></div>
+          <div className="traffic-toolbar"><label className="traffic-date-label">Vizsgált nap<input type="date" className="text-field" value={trafficDate} onChange={e=>setTrafficDate(e.target.value)}/></label><div className="traffic-total"><span>Napi nettó pénzmozgás</span><strong>{money.format(selectedMovements.reduce((a,x)=>a+x.amount,0))}</strong></div></div>
+          {!isDayOpen&&trafficDate===todayKey&&<div className="register-info"><div className="register-info-icon"><Clock3 size={19}/></div><p>Új pénzmozgás csak nyitott napon rögzíthető.</p></div>}
+          {selectedMovements.length?<div className="movement-table-card"><div className="movement-table-heading"><div><h2>Rögzített pénzmozgások</h2><p className="muted">{selectedMovements.length} tétel · időrendi sorrendben</p></div><strong>{money.format(selectedMovements.reduce((a,x)=>a+x.amount,0))}</strong></div><div className="table-scroll"><table className="traffic-table movement-table"><thead><tr><th>Időpont</th><th>Kassza</th><th>Típus</th><th>Megjegyzés</th><th>Összeg</th><th>Művelet</th></tr></thead><tbody>{selectedMovements.map(x=><tr key={x.id}><td>{new Date(x.createdAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</td><td><span className="traffic-register"><i style={{background:registers.find(r=>r.id===x.registerId)?.color||"#8d9aa2"}}/>{x.registerName}</span></td><td><span className={x.amount>0?"movement-type-in":"movement-type-out"}>{x.amount>0?"Befizetés":"Kivét"}</span></td><td>{x.note}</td><td className={x.amount>0?"positive-money":"negative-money"}>{money.format(x.amount)}</td><td>{isDayOpen&&trafficDate===todayKey?<div className="history-actions"><button type="button" className="history-edit" onClick={()=>startMovement(x)} title="Szerkesztés" aria-label="Pénzmozgás szerkesztése"><Pencil size={17}/></button><button type="button" className="history-delete" onClick={()=>removeMovement(x.id)} title="Törlés" aria-label="Pénzmozgás törlése"><Trash2 size={17}/></button></div>:"Csak olvasható"}</td></tr>)}</tbody></table></div></div>:<div className="empty-sales movement-empty"><div className="empty-sales-icon"><ArrowDownLeft size={20}/></div><strong>Nincs rögzített pénzmozgás</strong><span>A kiválasztott napon még nem történt befizetés vagy kivét.</span></div>}
+        </div>
+        ) : active === "Előzmények" ? (<div className="page-content settings-page"><div className="page-heading"><div><div className="eyebrow">TRANZAKCIÓK</div><h1>Előzmények</h1><p className="muted">Az értékesítések időrendi listája.</p></div></div><div className="traffic-toolbar"><label className="traffic-date-label">Dátum szűrése<input type="date" className="text-field" value={trafficDate} onChange={e=>setTrafficDate(e.target.value)}/></label><div className="traffic-total"><span>Tranzakciók ezen a napon</span><strong>{selectedSales.length} db</strong></div></div>{selectedSales.length?<div className="table-scroll"><table className="traffic-table history-table"><thead><tr><th>Dátum, idő</th><th>Vendég</th><th>Alkalomtípus és ára</th><th>Kassza</th><th>Számlázva</th><th>Műveletek</th></tr></thead><tbody>{selectedSales.map(x=><tr key={x.id}><td>{new Date(x.createdAt).toLocaleString("hu-HU",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>{x.guestName}</td><td><strong>{x.sessionName}</strong><br/><span>{money.format(x.price)}</span></td><td><span className="traffic-register"><i style={{background:x.registerColor}}/>{salePaymentLabel(x)}</span></td><td>{x.invoicingRequired===false?"-":<span className={x.invoiced?"invoice-pill invoiced":"invoice-pill pending"}>{x.invoiced?"Igen":"Nem"}</span>}</td><td>{dayHistory.some(d=>d.dateKey===trafficDate&&d.closedAt)||day?.dateKey===trafficDate&&Boolean(day.closedAt)?"Lezárt nap":<div className="history-actions"><button type="button" className="history-edit" onClick={()=>editSale(x)} title="Szerkesztés" aria-label="Tranzakció szerkesztése"><Pencil size={17}/></button><button type="button" className="history-delete" onClick={()=>deleteSale(x)} title="Törlés" aria-label="Tranzakció törlése"><Trash2 size={17}/></button></div>}</td></tr>)}</tbody></table></div>:<div className="empty-sales"><div className="empty-sales-icon"><FileText size={20}/></div><span>Ezen a napon még nincs értékesítés.</span></div>}<section className="traffic-summary history-movement-section"><div className="section-heading"><div><h2>Pénzmozgások</h2><p className="muted">{selectedMovements.length} pénzmozgás ezen a napon</p></div></div>{selectedMovements.length?<div className="table-scroll"><table className="traffic-table history-table"><thead><tr><th>Dátum, idő</th><th>Kassza</th><th>Típus</th><th>Megjegyzés</th><th>Összeg</th></tr></thead><tbody>{selectedMovements.map(x=><tr key={x.id}><td>{new Date(x.createdAt).toLocaleString("hu-HU",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td><span className="traffic-register"><i style={{background:registers.find(r=>r.id===x.registerId)?.color||"#8d9aa2"}}/>{x.registerName}</span></td><td><span className={x.amount>0?"movement-type-in":"movement-type-out"}>{x.amount>0?"Befizetés":"Kivét"}</span></td><td>{x.note}</td><td className={x.amount>0?"positive-money":"negative-money"}>{money.format(x.amount)}</td></tr>)}</tbody></table></div>:<div className="empty-sales"><span>Ezen a napon nem történt külön pénzmozgás.</span></div>}</section></div>
+        ) : active === "Zárások" ? (<div className="page-content settings-page">
+          <div className="page-heading"><div><div className="eyebrow">ARCHÍVUM</div><h1>Zárások</h1><p className="muted">Minden lezárt nap összefoglalója és részletes forgalma.</p></div></div>
+          {logDays.length?<div className="log-layout">
+            <div className="log-day-list">{logDays.map(item=><button type="button" key={item.dateKey} className={selectedLogDate===item.dateKey?"log-day-card selected":"log-day-card"} onClick={()=>setSelectedLogDate(item.dateKey)}><span><strong>{new Date(item.dateKey+"T12:00:00").toLocaleDateString("hu-HU",{year:"numeric",month:"long",day:"numeric"})}</strong><small>Nyitás {new Date(item.openedAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})} · Zárás {item.closedAt?new Date(item.closedAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"}):"—"}</small></span><b>{money.format(sales.filter(x=>x.dateKey===item.dateKey).reduce((a,x)=>a+x.price,0))}</b><ChevronRight size={18}/></button>)}</div>
+            {selectedLogDay&&<section className="log-detail">
+              <div className="section-heading"><div><h2>{new Date(selectedLogDay.dateKey+"T12:00:00").toLocaleDateString("hu-HU",{year:"numeric",month:"long",day:"numeric"})}</h2><p className="muted">Lezárt nap · csak olvasható</p></div></div>
+              <div className="log-stats">
+                <article className="log-stat"><span>Összes forgalom</span><strong>{money.format(logSales.reduce((a,x)=>a+x.price,0))}</strong></article>
+                <article className="log-stat"><span>Felhasznált alkalmak</span><strong>{logSales.length} db</strong></article>
+                <article className="log-stat"><span>Nyitás időpontja</span><strong>{new Date(selectedLogDay.openedAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</strong></article>
+                <article className="log-stat"><span>Zárás időpontja</span><strong>{selectedLogDay.closedAt?new Date(selectedLogDay.closedAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"}):"—"}</strong></article>
+              </div>
+              <div className="section-heading log-table-heading"><div><h2>Kasszánkénti forgalom</h2><p className="muted">Nyitó, értékesítés, befizetés, kivét és záróösszeg.</p></div></div>
+              <div className="table-scroll"><table className="traffic-table"><thead><tr><th>Kassza</th><th>Nyitó</th><th>Értékesítés</th><th>Befizetés</th><th>Kivét</th><th>Elméleti záró</th><th>Tényleges záró</th></tr></thead><tbody>{registers.map(r=>{const opening=selectedLogDay.opening[r.id]||0;const rs=logSales.filter(x=>x.registerId===r.id).reduce((a,x)=>a+x.price,0);const ms=logMovements.filter(x=>x.registerId===r.id);const plus=ms.filter(x=>x.amount>0).reduce((a,x)=>a+x.amount,0);const minus=ms.filter(x=>x.amount<0).reduce((a,x)=>a+Math.abs(x.amount),0);const closing=selectedLogDay.closing?.[r.id];return <tr key={r.id}><td><span className="traffic-register"><i style={{background:r.color}}/>{r.name}</span></td><td>{money.format(opening)}</td><td>{money.format(rs)}</td><td className="positive-money">{money.format(plus)}</td><td className="negative-money">{money.format(minus)}</td><td><strong>{money.format(opening+rs+plus-minus)}</strong></td><td>{closing===undefined?"—":money.format(closing)}</td></tr>})}</tbody></table></div>
+            </section>}
+          </div>:<div className="empty-sales"><div className="empty-sales-icon"><Activity size={20}/></div><span>Még nincs lezárt nap.</span></div>}
+        </div>
+        ) : active === "Vendégek" ? (
+          <div className="page-content settings-page">
+            {selectedGuestId && guests.some((g) => g.id === selectedGuestId) ? (() => {
+              const guest = guests.find((g) => g.id === selectedGuestId)!;
+              const guestSales = sales.filter((sale) => sale.guestId === guest.id).sort((a,b) => new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime());
+              const guestSessionSales = guestSales.filter((sale) => sale.sessionName !== "Egyenlegfeltöltés");
+              const guestTotal = guestSales.reduce((sum,sale)=>sum+(sale.sessionName==="Egyenlegfeltöltés"?sale.price:sale.paymentMethod==="balance"?0:(sale.registerAmount??sale.price)),0); const balance=guestBalance(guest.id); const ledger=guestLedger(guest.id); let runningBalance=0; let resetIndex=-1; ledger.forEach((entry,index)=>{runningBalance+=entry.amount;if(runningBalance===0)resetIndex=index;}); const currentLedger=balance===0?[]:ledger.slice(resetIndex+1);
+              return <>
+                {!balancePage&&<div className="page-heading"><div><div className="eyebrow">VENDÉG ADATLAP</div><h1>{guest.name}</h1><p className="muted">Vendégadatok és korábbi tranzakciók.</p></div><div className="guest-heading-actions"><button className="secondary-button" onClick={() => setSelectedGuestId(null)}>Vissza a vendégekhez</button><button className="secondary-button" onClick={openDeposit} disabled={!isDayOpen}>Befizetés</button><button className="primary-button" onClick={() => openGuestEdit(guest)}><Pencil size={16}/>Szerkesztés</button></div></div>}
+                {!balancePage&&<section className="guest-profile-card"><div className="guest-avatar">{guest.name.slice(0,1).toLocaleUpperCase("hu")}</div><div className="guest-details"><div><span>Telefonszám</span><strong>{guest.phone || "Nincs megadva"}</strong></div><div><span>E-mail cím</span><strong>{guest.email || "Nincs megadva"}</strong></div><div><span>Lakcím</span><strong>{guest.address || "Nincs megadva"}</strong></div></div></section>}
+                {!balancePage&&<button type="button" className={balance<0?"guest-balance-tile is-negative":balance>0?"guest-balance-tile is-positive":"guest-balance-tile is-zero"} onClick={()=>{setBalanceHistory(false);setBalancePage(true);}}><span>Aktuális egyenleg</span><strong>{money.format(balance)}</strong><small>Részletek <ChevronRight size={14}/></small></button>}
+                {balancePage&&<section className="balance-detail-page"><div className="balance-detail-heading"><button className="secondary-button" onClick={()=>setBalancePage(false)}><ArrowLeft size={16}/> Vissza</button><div><h2>Aktuális egyenleg</h2><strong className={balance<0?"negative-money":balance>0?"positive-money":"is-zero"}>{money.format(balance)}</strong></div><button type="button" className="secondary-button balance-history-button" onClick={()=>setBalanceHistory(true)}><History size={16}/> Egyenlegváltozások</button></div>{balanceHistory?([...ledger].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).map(x=><article className="balance-entry-row" key={x.id}><div className="balance-entry-copy"><strong>{x.description}</strong><span>{new Date(x.createdAt).toLocaleString("hu-HU")}</span></div><b className={x.amount<0?"negative-money":"positive-money"}>{x.amount>0?"+":""}{money.format(x.amount)}</b></article>)):(currentLedger.length?currentLedger.map(x=><article className="balance-entry-row" key={x.id}><div className="balance-entry-copy"><strong>{x.description}</strong><span>{new Date(x.createdAt).toLocaleString("hu-HU")}</span></div><b className={x.amount<0?"negative-money":"positive-money"}>{x.amount>0?"+":""}{money.format(x.amount)}</b></article>):<div className="empty-sales"><span>Az aktuális egyenleghez még nincs megjeleníthető tétel.</span></div>)}</section>}
+                {!balancePage&&<div className="section-heading guest-history-heading"><div><h2>Tranzakciós előzmények</h2><p className="muted">A vendég korábbi értékesítései, időrendben.</p></div></div>}
+                {!balancePage&& (guestSales.length ? <><div className="guest-history-summary"><div><span>Összes alkalom</span><strong>{guestSessionSales.length}</strong></div><div><span>Összes értékesítés</span><strong>{money.format(guestTotal)}</strong></div></div><div className="table-scroll guest-history-table-wrap"><table className="traffic-table"><thead><tr><th>Dátum</th><th>Alkalom</th><th>Kassza</th><th>Összeg</th><th>Számlázás</th></tr></thead><tbody>{guestSales.map((sale)=><tr key={sale.id}><td>{new Date(sale.createdAt).toLocaleString("hu-HU",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>{sale.sessionName}</td><td><span className="traffic-register"><i style={{background:sale.registerColor||"#8d9aa2"}}/>{salePaymentLabel(sale)}</span></td><td className="positive-money">{money.format(sale.price)}</td><td>{sale.invoicingRequired===false?"-":<span className={sale.invoiced?"invoice-pill invoiced":"invoice-pill pending"}>{sale.invoiced?"Számlázva":"Számlázatlan"}</span>}</td></tr>)}</tbody></table></div></> : <div className="empty-sales guest-history-empty"><div className="empty-sales-icon"><FileText size={20}/></div><span>Ehhez a vendéghez még nem tartozik értékesítés.</span></div>)}
+                {!balancePage&&<footer className="page-footer"><span>Repwise <span className="footer-separator">·</span> Személyes forgalomkezelő</span><span>Egyszerűen. Átláthatóan.</span></footer>}
+              </>;
+            })() : <>
+              <div className="page-heading"><div><div className="eyebrow">MUNKATERÜLET</div><h1>Vendégek</h1><p className="muted">A vendégeid adatainak áttekintése és kezelése.</p></div><button className="primary-button" onClick={openGuestCreate}><Plus size={18}/>Új vendég</button></div>
+              <div className="guest-toolbar"><div className="guest-search"><Search size={18}/><input aria-label="Keresés név alapján" placeholder="Keresés név alapján..." value={guestSearch} onChange={(e) => setGuestSearch(e.target.value)}/></div><span className="guest-count">{guests.length} vendég</span></div>
+              {guests.filter((g) => g.name.toLocaleLowerCase("hu").includes(guestSearch.trim().toLocaleLowerCase("hu"))).length ? <div className="guest-grid">{guests.filter((g) => g.name.toLocaleLowerCase("hu").includes(guestSearch.trim().toLocaleLowerCase("hu"))).map((guest) => <button className="guest-card" key={guest.id} onClick={() => setSelectedGuestId(guest.id)}><span className="guest-avatar">{guest.name.slice(0,1).toLocaleUpperCase("hu")}</span><span className="guest-card-copy"><strong>{guest.name}</strong><small>{guest.phone || "Nincs telefonszám megadva"}</small></span><ChevronRight size={18}/></button>)}</div> : <div className="guest-empty"><div className="register-empty-icon"><Users size={24}/></div><strong>{guestSearch ? "Nincs ilyen nevű vendég" : "Még nincsenek vendégeid"}</strong><p>{guestSearch ? "Próbálj másik keresőkifejezést." : "Hozd létre az első vendégedet az Új vendég gombbal."}</p>{!guestSearch && <button className="secondary-button" onClick={openGuestCreate}><Plus size={15}/>Első vendég létrehozása</button>}</div>}
+              <footer className="page-footer"><span>Repwise <span className="footer-separator">·</span> Személyes forgalomkezelő</span><span>Egyszerűen. Átláthatóan.</span></footer>
+            </>}
+          </div>
+        ) : active === "Bérletek" ? (
+          <div className="page-content settings-page">
+            <div className="page-heading"><div><div className="eyebrow">BEÁLLÍTÁSOK</div><h1>Bérletek</h1><p className="muted">Itt kezelheted az értékesítésnél választható alkalomtípusokat és áraikat.</p></div><button className="primary-button" onClick={openTypeCreate}><Plus size={18} />Új bérlet</button></div>
+            <div className="register-info"><div className="register-info-icon"><FileText size={19} /></div><p>A bérletek itt az alkalomtípusokat jelentik. Minden értékesítésnél egy alkalomtípus választható. A módosított ár az új értékesítésekre érvényes.</p></div>
+            <section className="register-section">
+              <div className="register-section-title"><div><h2>Aktív alkalomtípusok</h2><p className="muted">Ezek választhatók az új értékesítéseknél.</p></div><span className="count-pill">{sessionTypes.filter((t) => t.active).length} db</span></div>
+              {sessionTypes.some((t) => t.active) ? <div className="type-list">{sessionTypes.filter((t) => t.active).map((item) => <article className="type-row" key={item.id}><div className="type-main"><strong>{item.name}</strong><span>Aktív alkalomtípus</span></div><b className="type-price">{money.format(item.price)}</b><button className="icon-action edit-action" onClick={() => openTypeEdit(item)} aria-label={item.name+" szerkesztése"} title="Szerkesztés"><Pencil size={16}/></button><button className="icon-action deactivate-action" onClick={() => toggleType(item.id)} aria-label={item.name+" inaktiválása"} title="Inaktiválás"><Ban size={17}/></button></article>)}</div> : <div className="register-empty"><div className="register-empty-icon"><FileText size={23} /></div><strong>Még nincs aktív alkalomtípus</strong><p>Hozd létre az elsőt az „Új bérlet” gombbal.</p><button className="secondary-button" onClick={openTypeCreate}><Plus size={15} />Első alkalomtípus létrehozása</button></div>}
+            </section>
+            <details className="register-section inactive-section inactive-collapsible">
+              <summary className="register-section-title"><h2>Inaktív bérletek</h2><span className="count-pill">{sessionTypes.filter((t) => !t.active).length} db</span></summary>
+              {sessionTypes.some((t) => !t.active) ? <div className="type-list">{sessionTypes.filter((t) => !t.active).map((item) => <article className="type-row inactive-type" key={item.id}><div className="type-main"><strong>{item.name}</strong><span>Inaktív alkalomtípus</span></div><b className="type-price">{money.format(item.price)}</b><button className="icon-action edit-action" onClick={() => openTypeEdit(item)} aria-label={item.name+" szerkesztése"} title="Szerkesztés"><Pencil size={16}/></button><button className="icon-action restore-action" onClick={() => toggleType(item.id)} aria-label={item.name+" újraaktiválása"} title="Újraaktiválás"><Power size={16}/></button></article>)}</div> : <div className="inactive-empty">Nincsenek inaktív bérletek.</div>}
+            </details>
+            <footer className="page-footer"><span>Repwise <span className="footer-separator">·</span> Személyes forgalomkezelő</span><span>Egyszerűen. Átláthatóan.</span></footer>
+          </div>
+         ) : active === "Számlák" ? (<div className="page-content settings-page"><div className="page-heading"><div><div className="eyebrow">BEÁLLÍTÁSOK</div><h1>Számlák</h1><p className="muted">Állítsd be, hogy minden értékesített alkalomhoz kötelező legyen-e számla.</p></div></div><section className="invoice-setting-card"><div className="invoice-setting-copy"><div className="invoice-setting-icon"><FileText size={21}/></div><div><h2>Minden alkalom kötelezően számlázandó</h2><p className="muted">{invoiceRequired?"Bekapcsolva: a számlázatlan alkalmak megjelennek a Számlázás menüben, és a nap lezárásához rendezni kell őket.":"Kikapcsolva: az új értékesítések nem kerülnek a Számlázás menübe, és számla nélkül is lezárható a nap."}</p></div></div><button type="button" role="switch" aria-checked={invoiceRequired} className={invoiceRequired?"setting-switch is-on":"setting-switch"} onClick={()=>setInvoiceRequired(v=>!v)}><span/></button></section><div className="register-info"><div className="register-info-icon"><CircleHelp size={19}/></div><p>A beállítás az új értékesítésekre érvényes. A korábban rögzített alkalmak megőrzik az akkori számlázási szabályt.</p></div></div>) : active === "Kasszák" ? (
+          <div className="page-content settings-page">
+            <div className="page-heading"><div><div className="eyebrow">BEÁLLÍTÁSOK</div><h1>Kasszák</h1><p className="muted">Kezeld a kasszáidat és azok megjelenését.</p></div><button className="primary-button" onClick={openCreate}><Plus size={18} />Új kassza</button></div>
+            <div className="register-info"><div className="register-info-icon"><Palette size={19} /></div><p>Minden kasszához saját színt választhatsz. Az inaktivált kasszák a korábbi adatokban továbbra is láthatók maradnak.</p></div>
+            <section className="register-section">
+              <div className="register-section-title"><div><h2>Aktív kasszák</h2><p className="muted">Ezek jelennek meg az új értékesítéseknél és pénzmozgásoknál.</p></div><span className="count-pill">{registers.filter((r) => r.active).length} db</span></div>
+              {registers.some((r) => r.active) ? <div className="register-grid">{registers.filter((r) => r.active).map((item) =>
+                <article className="register-card" key={item.id}>
+                  <div className="register-card-top"><div className="register-card-name"><span className="register-color" style={{ background: item.color }} /><h3>{item.name}</h3></div><span className="register-status active-status">Aktív</span></div>
+                  <div className="register-card-actions"><button className="icon-action edit-action" onClick={() => openEdit(item)} title="Szerkesztés" aria-label={item.name+" szerkesztése"}><Pencil size={16}/></button><button className="icon-action deactivate-action" onClick={() => toggleRegister(item.id)} title="Kassza inaktiválása" aria-label={item.name+" inaktiválása"}><Ban size={17}/></button></div>
+                </article>)}</div> : <div className="register-empty"><div className="register-empty-icon"><Wallet size={23} /></div><strong>Még nincs aktív kasszád</strong><p>Hozd létre az első kasszádat az „Új kassza” gombbal.</p><button className="secondary-button" onClick={openCreate}><Plus size={15} />Első kassza létrehozása</button></div>}
+            </section>
+            <details className="register-section inactive-section inactive-collapsible">
+              <summary className="register-section-title"><h2>Inaktív kasszák</h2><span className="count-pill">{registers.filter((r) => !r.active).length} db</span></summary>
+              {registers.some((r) => !r.active) ? <div className="register-grid">{registers.filter((r) => !r.active).map((item) =>
+                <article className="register-card inactive-card" key={item.id}>
+                  <div className="register-card-top"><div className="register-card-name"><span className="register-color" style={{ background: item.color }} /><h3>{item.name}</h3></div><span className="register-status inactive-status">Inaktív</span></div>
+                  <div className="register-card-actions"><button className="icon-action edit-action" onClick={() => openEdit(item)} title="Szerkesztés" aria-label={item.name+" szerkesztése"}><Pencil size={16}/></button><button className="icon-action restore-action" onClick={() => toggleRegister(item.id)} title="Kassza újraaktiválása" aria-label={item.name+" újraaktiválása"}><Power size={16}/></button></div>
+                </article>)}</div> : <div className="inactive-empty">Nincsenek inaktív kasszák.</div>}
+            </details>
+            <footer className="page-footer"><span>Repwise <span className="footer-separator">·</span> Személyes forgalomkezelő</span><span>Egyszerűen. Átláthatóan.</span></footer>
+          </div>
+        ) : (
+          <div className="page-content">
+            <div className="page-heading"><div><div className="eyebrow">ÜDVÖZLÜNK A REPWISE-BAN</div><h1>{active}</h1><p className="muted">Lássuk, hogyan alakul a mai napod.</p></div><div className="live-clock"><span className="clock-dot" /><Clock3 size={19} /><span>{budapestTime}</span></div></div>
+            <div className="status-strip"><button className={`status-card ${isDayOpen?"status-open":"status-closed"}`} onClick={() => openDayDialog(isDayOpen?"close":"open")}><div className="status-symbol"><Clock3 size={21} /></div><div className="status-copy"><span>NAPI ÁLLAPOT</span><strong>{isDayOpen?"Nyitva":"Zárva"}</strong></div><span className="status-action">{isDayOpen?"Nap lezárása":"Nap megnyitása"} <ChevronRight size={15} /></span></button><div className="date-note"><span className="date-note-label">MAI DÁTUM</span><strong>2026. november 30., hétfő</strong><span>A napod még csak most kezdődik.</span></div></div>
+            <div className="section-heading"><div><h2>Mai értékesítések</h2><p className="muted">Kasszánkénti napi forgalom</p></div><span className="section-tag">MAI NAP</span></div>
+            {registers.filter((r) => r.active).length ? <div className="dashboard-register-grid">{registers.filter((r) => r.active).map((r) => <div className="dashboard-register" key={r.id}><span className="register-color" style={{ background: r.color }} /><strong>{r.name}</strong><b>{money.format(registerSaleAmount(todaySales,r.id))}</b></div>)}</div> : <div className="empty-registers"><div className="empty-icon"><Wallet size={22} /></div><div><strong>Még nincsenek kasszák</strong><p>A kezdéshez hozz létre egy kasszát a Beállításokban.</p></div><button className="secondary-button" onClick={() => { setActive("Kasszák"); setExpanded(["Beállítások"]); }}>Kasszák beállítása <ChevronRight size={15} /></button></div>}
+            <div className="section-heading recent-heading"><div><h2>Legutóbbi értékesítések</h2><p className="muted">A mai nap utolsó 3 tranzakciója</p></div></div>{todaySales.length?<div className="type-list">{todaySales.slice(0,3).map(x=><article className="type-row" key={x.id}><div className="type-main"><strong>{x.guestName}</strong><span>{x.sessionName} · {new Date(x.createdAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</span></div><b className="type-price">{money.format(x.price)}</b></article>)}</div>:<div className="empty-sales"><div className="empty-sales-icon"><FileText size={20}/></div><span>Ma még nem történt értékesítés.</span></div>}
+            <footer className="page-footer"><span>Repwise <span className="footer-separator">·</span> Személyes forgalomkezelő</span><span>Egyszerűen. Átláthatóan.</span></footer>
+          </div>
+        )}
+      </section>
+
+      {guestEditorOpen && <div className={`modal-backdrop ${modalClosing?"modal-exit":""}`} onMouseDown={(event) => { if (event.target === event.currentTarget) closeModal(()=>setGuestEditorOpen(false)); }}>
+        <form className="sale-modal register-modal" onSubmit={saveGuest} role="dialog" aria-modal="true" aria-labelledby="guest-modal-title">
+          <div className="modal-head"><div><span className="eyebrow">VENDÉG ADATAI</span><h2 id="guest-modal-title">{editingGuestId ? "Vendég szerkesztése" : "Új vendég"}</h2></div><button type="button" className="icon-button" onClick={() => closeModal(()=>setGuestEditorOpen(false))} aria-label="Bezárás"><X size={20}/></button></div>
+          <label className="field-label" htmlFor="guest-name">Név *</label><input id="guest-name" className="text-field" autoFocus maxLength={100} placeholder="Vendég teljes neve" value={guestName} onChange={(e) => {setGuestName(e.target.value);setGuestError("");}}/>
+          <label className="field-label" htmlFor="guest-phone">Telefonszám</label><input id="guest-phone" className="text-field" placeholder="+36 ..." value={guestPhone} onChange={(e) => setGuestPhone(e.target.value)}/>
+          <label className="field-label" htmlFor="guest-email">E-mail cím</label><input id="guest-email" type="email" className="text-field" placeholder="nev@email.hu" value={guestEmail} onChange={(e) => setGuestEmail(e.target.value)}/>
+          <label className="field-label" htmlFor="guest-address">Lakcím</label><textarea id="guest-address" className="text-field guest-address-field" rows={2} placeholder="Lakcím (szabad szöveges)" value={guestAddress} onChange={(e) => setGuestAddress(e.target.value)}/>
+          {guestError && <p className="field-error">{guestError}</p>}
+          <div className="modal-actions"><button type="button" className="cancel-button" onClick={() => closeModal(()=>setGuestEditorOpen(false))}>Mégsem</button><button type="submit" className="primary-button"><Check size={16}/>{editingGuestId ? "Módosítások mentése" : "Vendég létrehozása"}</button></div>
+        </form>
+      </div>}
+
+      {typeEditorOpen && <div className={`modal-backdrop ${modalClosing?"modal-exit":""}`} onMouseDown={(event) => { if (event.target === event.currentTarget) closeModal(()=>setTypeEditorOpen(false)); }}>
+        <form className="sale-modal register-modal" onSubmit={saveType} role="dialog" aria-modal="true" aria-labelledby="type-modal-title">
+          <div className="modal-head"><div><span className="eyebrow">ALKALOMTÍPUS BEÁLLÍTÁSA</span><h2 id="type-modal-title">{editingTypeId ? "Alkalomtípus szerkesztése" : "Új bérlet"}</h2></div><button type="button" className="icon-button" onClick={() => closeModal(()=>setTypeEditorOpen(false))} aria-label="Bezárás"><X size={20} /></button></div>
+          <label className="field-label" htmlFor="type-name">Alkalomtípus neve</label><input id="type-name" className="text-field" autoFocus maxLength={40} placeholder="Pl. Normál, Páros, Kedvezményes" value={typeName} onChange={(e) => { setTypeName(e.target.value); setTypeError(""); }} />
+          <label className="field-label" htmlFor="type-price">Ár (Ft)</label><input id="type-price" className="text-field" inputMode="numeric" placeholder="Pl. 4000" value={typePrice} onChange={(e) => { setTypePrice(e.target.value); setTypeError(""); }} />
+          {typeError && <p className="field-error">{typeError}</p>}
+          <div className="modal-actions"><button type="button" className="cancel-button" onClick={() => closeModal(()=>setTypeEditorOpen(false))}>Mégsem</button><button type="submit" className="primary-button"><Check size={16} />{editingTypeId ? "Módosítások mentése" : "Alkalomtípus létrehozása"}</button></div>
+        </form>
+      </div>}
+
+      {editorOpen && <div className={`modal-backdrop ${modalClosing?"modal-exit":""}`} onMouseDown={(event) => { if (event.target === event.currentTarget) closeModal(()=>setEditorOpen(false)); }}>
+        <form className="sale-modal register-modal" onSubmit={saveRegister} role="dialog" aria-modal="true" aria-labelledby="register-modal-title">
+          <div className="modal-head"><div><span className="eyebrow">KASSZA BEÁLLÍTÁSA</span><h2 id="register-modal-title">{editingId ? "Kassza szerkesztése" : "Új kassza"}</h2></div><button type="button" className="icon-button" onClick={() => closeModal(()=>setEditorOpen(false))} aria-label="Bezárás"><X size={20} /></button></div>
+          <label className="field-label" htmlFor="register-name">Kassza neve</label><input id="register-name" className="text-field" autoFocus maxLength={40} placeholder="Pl. Készpénz, Bankkártya" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} />
+          {!editingId&&<label className="register-invoice-check"><input type="checkbox" checked={registerInvoicingRequired} onChange={e=>setRegisterInvoicingRequired(e.target.checked)}/><span><strong>Számlázandó</strong><small>Az ezen a kasszán rögzített eladások számlázást igényelnek.</small></span></label>}<div className="field-label color-label">Kassza színe</div><div className="color-options">{colors.map((c) => <button type="button" key={c.value} className={`color-option ${color === c.value ? "color-selected" : ""}`} style={{ "--swatch": c.value } as React.CSSProperties} onClick={() => setColor(c.value)} aria-label={c.label} title={c.label}><span /></button>)}</div>
+          {error && <p className="field-error">{error}</p>}
+          <div className="modal-actions"><button type="button" className="cancel-button" onClick={() => closeModal(()=>setEditorOpen(false))}>Mégsem</button><button type="submit" className="primary-button"><Check size={16} />{editingId ? "Módosítások mentése" : "Kassza létrehozása"}</button></div>
+        </form>
+      </div>}
+
+      {saleOpen&&<div className={`modal-backdrop ${modalClosing?"modal-exit":""}`} onMouseDown={e=>{if(e.target===e.currentTarget)closeModal(()=>setSaleOpen(false));}}><form className="sale-modal register-modal" onSubmit={createSale} role="dialog" aria-modal="true" aria-labelledby="sale-title"><div className="modal-head"><div><span className="eyebrow">ÚJ TRANZAKCIÓ</span><h2 id="sale-title">{editingSaleId?"Tranzakció szerkesztése":"Értékesítés"}</h2></div><button type="button" className="icon-button" onClick={()=>{closeModal(()=>setSaleOpen(false));setEditingSaleId(null);setSaleGuestId("");setSaleTypeId("");setSaleRegisterId("");setSalePaymentMethod("cash");setBalancePartAmount("0");setSaleError("");}} aria-label="Bezárás"><X size={20}/></button></div>{!isDayOpen&&!editingSaleId?<div className="register-info"><div className="register-info-icon"><Clock3 size={19}/></div><p>Értékesítéshez először nyisd meg a napot a főoldali napi állapot kártyán.</p></div>:<><label className="field-label" htmlFor="sale-g">Vendég</label><select id="sale-g" className="text-field" value={saleGuestId} onChange={e=>{setSaleGuestId(e.target.value);const price=sessionTypes.find(t=>t.id===saleTypeId)?.price||0;const available=Math.min(Math.max(guestBalance(e.target.value),0),price);setBalancePartAmount(String(available));setSaleRegisterId("");setSalePaymentMethod(available>0?"balance":"cash");}}><option value="">Válassz vendéget...</option>{guests.map(g=><option key={g.id} value={g.id}>{g.name}{g.phone?" · "+g.phone:""}</option>)}</select><label className="field-label" htmlFor="sale-t">Alkalomtípus</label><select id="sale-t" className="text-field" value={saleTypeId} onChange={e=>{setSaleTypeId(e.target.value);const price=sessionTypes.find(t=>t.id===e.target.value)?.price||0;const available=Math.min(Math.max(guestBalance(saleGuestId),0),price);setBalancePartAmount(String(available));setSaleRegisterId("");setSalePaymentMethod(available>0?"balance":"cash");}}><option value="">Válassz alkalomtípust...</option>{sessionTypes.filter(t=>t.active).map(t=><option key={t.id} value={t.id}>{t.name} · {money.format(t.price)}</option>)}</select><div className="field-label">Fizetés módja</div><div className="sale-register-options">{registers.filter(r=>r.active).map(r=><button type="button" key={r.id} className={saleRegisterId===r.id&&Number(balancePartAmount)<(sessionTypes.find(t=>t.id===saleTypeId)?.price||0)?"sale-register-option selected":"sale-register-option"} onClick={()=>{setSaleRegisterId(r.id);setSalePaymentMethod(Number(balancePartAmount)>0?"mixed":"cash");}}><span className="register-color" style={{background:r.color}}/>{r.name}</button>)}<button type="button" className={(salePaymentMethod==="balance"||salePaymentMethod==="mixed")?"sale-register-option selected balance-register-option":"sale-register-option balance-register-option"} onClick={()=>{const price=sessionTypes.find(t=>t.id===saleTypeId)?.price||0;const selected=salePaymentMethod==="balance"||salePaymentMethod==="mixed";if(selected){setBalancePartAmount("0");setSalePaymentMethod("cash");setSaleRegisterId("");}else{const available=Math.min(Math.max(guestBalance(saleGuestId),0),price);const amount=available>0?available:price;setBalancePartAmount(String(amount));setSalePaymentMethod(amount>=price&&price>0?"balance":"mixed");setSaleRegisterId("");}}}><span className="register-color" style={{background:"#92999b"}}/>Egyenleg</button></div>{(salePaymentMethod==="balance"||salePaymentMethod==="mixed")&&<><div className="balance-available"><span>Vendég jelenlegi egyenlege</span><strong>{money.format(guestBalance(saleGuestId))}</strong></div><label className="field-label" htmlFor="balance-part-amount">Egyenlegből felhasznált összeg (Ft)</label><input id="balance-part-amount" className="text-field" inputMode="numeric" min="0" max={sessionTypes.find(t=>t.id===saleTypeId)?.price||0} value={balancePartAmount} onChange={e=>{setBalancePartAmount(e.target.value);setSalePaymentMethod(Number(e.target.value)>0?(Number(e.target.value)>=(sessionTypes.find(t=>t.id===saleTypeId)?.price||0)?"balance":"mixed"):"cash");}}/></>}<div className="sale-total"><span>Fizetendő összeg</span><strong>{money.format(salePaymentMethod==="balance"?0:Math.max(0,(sessionTypes.find(t=>t.id===saleTypeId)?.price||0)-Number(balancePartAmount||0)))}</strong></div></>}{saleError&&<p className="field-error">{saleError}</p>}<div className="modal-actions"><button type="button" className="cancel-button" onClick={()=>{closeModal(()=>setSaleOpen(false));setEditingSaleId(null);}}>Mégsem</button><button type="submit" className="primary-button" disabled={(!isDayOpen&&!editingSaleId)||!saleGuestId||!saleTypeId||(salePaymentMethod!=="balance"&&Number(balancePartAmount)<(sessionTypes.find(t=>t.id===saleTypeId)?.price||0)&&!saleRegisterId)}>{editingSaleId?"Módosítások mentése":"Fizetés rögzítése"}</button></div></form></div>}
+      {depositOpen&&<div className="modal-backdrop"><form className="sale-modal register-modal movement-modal" onSubmit={saveDeposit}><h2>Befizetés rögzítése</h2><label className="field-label" htmlFor="deposit-amount">Összeg (Ft)</label><input id="deposit-amount" className="text-field" inputMode="numeric" value={depositAmount} onChange={e=>setDepositAmount(e.target.value)} placeholder="Pl. 3700"/><div className="field-label">Melyik kasszába érkezik?</div><div className="sale-register-options movement-register-options">{registers.filter(r=>r.active).map(r=><button type="button" key={r.id} className={depositRegisterId===r.id?"sale-register-option selected":"sale-register-option"} style={{"--register-color":r.color} as React.CSSProperties} onClick={()=>setDepositRegisterId(r.id)}><span className="register-color" style={{background:r.color}}/>{r.name}{depositRegisterId===r.id&&<Check size={16}/>}</button>)}</div>{depositError&&<p className="field-error">{depositError}</p>}<div className="modal-actions"><button type="button" className="cancel-button" onClick={()=>setDepositOpen(false)}>Mégsem</button><button className="primary-button">Befizetés</button></div></form></div>}
+      {closedDayNotice&&<div className={`modal-backdrop ${modalClosing?"modal-exit":""}`} onMouseDown={e=>{if(e.target===e.currentTarget)closeModal(()=>setClosedDayNotice(false));}}><div className="sale-modal closed-day-modal" role="alertdialog" aria-modal="true" aria-labelledby="closed-day-title"><div className="closed-day-icon"><X size={25}/></div><div className="closed-day-copy"><h2 id="closed-day-title">A mai nap már le van zárva</h2><p>A lezárt napot nem lehet újra megnyitni. A napi adatok továbbra is elérhetők a Zárások menüpontban.</p></div><div className="modal-actions"><button type="button" className="primary-button" onClick={()=>closeModal(()=>setClosedDayNotice(false))}>Rendben</button></div></div></div>}
+      {dayModal&&<div className={`modal-backdrop ${modalClosing?"modal-exit":""}`} onMouseDown={e=>{if(e.target===e.currentTarget)closeModal(()=>setDayModal(null));}}><form className="sale-modal register-modal" onSubmit={saveDay} role="dialog" aria-modal="true" aria-labelledby="day-title"><div className="modal-head"><div><span className="eyebrow">NAPI MŰVELET</span><h2 id="day-title">{dayModal==="open"?"Napi nyitás":"Napi zárás"}</h2></div><button type="button" className="icon-button" onClick={()=>closeModal(()=>setDayModal(null))} aria-label="Bezárás"><X size={20}/></button></div><p className="muted">{dayModal==="open"?"Add meg a kasszák nyitóösszegét. Üres mező = 0 Ft.":"Add meg a záróösszegeket. Üres mező = elméleti összeg."}</p>{registers.filter(r=>r.active).map(r=><div className="day-amount-row" key={r.id}><label htmlFor={"day-"+r.id}><span className="register-color" style={{background:r.color}}/>{r.name}</label><input id={"day-"+r.id} className="text-field" inputMode="numeric" placeholder={dayModal==="open"?"0 Ft":money.format((day?.opening[r.id]||0)+registerSaleAmount(todaySales,r.id))} value={dayAmounts[r.id]??""} onChange={e=>setDayAmounts(a=>({...a,[r.id]:e.target.value}))}/></div>)}<div className="modal-actions"><button type="button" className="cancel-button" onClick={()=>closeModal(()=>setDayModal(null))}>Mégsem</button><button type="submit" className="primary-button">{dayModal==="open"?"Nap megnyitása":"Nap lezárása"}</button></div></form></div>}
+      {movementOpen&&<div className={`modal-backdrop ${modalClosing?"modal-exit":""}`} onMouseDown={e=>{if(e.target===e.currentTarget)closeModal(()=>setMovementOpen(false));}}><form className="sale-modal register-modal movement-modal" onSubmit={saveMovement} role="dialog" aria-modal="true" aria-labelledby="movement-title"><div className="modal-head"><div><span className="eyebrow">KASSZAMŰVELET</span><h2 id="movement-title">{editingMovementId?"Pénzmozgás szerkesztése":"Új pénzmozgás"}</h2></div><button type="button" className="icon-button" onClick={()=>closeModal(()=>setMovementOpen(false))} aria-label="Bezárás"><X size={20}/></button></div><div className="field-label">Melyik kasszát érinti?</div><div className="sale-register-options movement-register-options">{registers.filter(r=>r.active).map(r=><button type="button" key={r.id} className={movementRegisterId===r.id?"sale-register-option selected":"sale-register-option"} style={{"--register-color":r.color} as React.CSSProperties} onClick={()=>setMovementRegisterId(r.id)}><span className="register-color" style={{background:r.color}}/>{r.name}{movementRegisterId===r.id&&<Check size={16}/>}</button>)}</div><label className="field-label">Mozgás típusa</label><div className="movement-direction"><button type="button" className={movementDirection==="deposit"?"direction-choice selected":"direction-choice"} onClick={()=>setMovementDirection("deposit")}>Befizetés</button><button type="button" className={movementDirection==="withdrawal"?"direction-choice selected":"direction-choice"} onClick={()=>setMovementDirection("withdrawal")}>Kivét</button></div><label className="field-label" htmlFor="movement-amount">Összeg (Ft)</label><input id="movement-amount" className="text-field" inputMode="numeric" value={movementAmount} onChange={e=>setMovementAmount(e.target.value)} placeholder="Pl. 10000"/><label className="field-label" htmlFor="movement-note">Megjegyzés</label><input id="movement-note" className="text-field" maxLength={140} value={movementNote} onChange={e=>setMovementNote(e.target.value)} placeholder="A pénzmozgás oka"/>{movementError&&<p className="field-error">{movementError}</p>}<div className="modal-actions"><button type="button" className="cancel-button" onClick={()=>closeModal(()=>setMovementOpen(false))}>Mégsem</button><button type="submit" className="primary-button">Mentés</button></div></form></div>}{saleDayWarning&&<div className={`modal-backdrop confirm-backdrop ${modalClosing?"modal-exit":""}`} onMouseDown={e=>{if(e.target===e.currentTarget)closeModal(()=>setSaleDayWarning(false));}}><div className="sale-modal confirm-modal warning-modal" role="alertdialog" aria-modal="true" aria-labelledby="sale-day-warning-title"><div className="confirm-icon warning-icon"><Clock3 size={22}/></div><div><h2 id="sale-day-warning-title">A nap nincs megnyitva</h2><p>Értékesítés rögzítéséhez először nyisd meg a napot a főoldalon.</p></div><div className="modal-actions"><button type="button" className="primary-button" onClick={()=>closeModal(()=>setSaleDayWarning(false))}>Rendben</button></div></div></div>}{confirmAction&&<div className={`modal-backdrop confirm-backdrop ${modalClosing?"modal-exit":""}`} onMouseDown={e=>{if(e.target===e.currentTarget)closeModal(()=>setConfirmAction(null));}}><div className="sale-modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-description"><div className="confirm-icon">{confirmAction.kind==="invoice"?<Check size={22}/>:<Trash2 size={22}/>}</div><div><h2 id="confirm-title">{confirmAction.kind==="invoice"?"Számla kiállítva?":"Biztosan törlöd?"}</h2><p id="confirm-description">{confirmAction.kind==="invoice"?"Megerősíted, hogy a számlát kiállítottad? A tranzakció számlázottként lesz megjelölve.":confirmAction.kind==="sale"?"A tranzakció véglegesen törlődik.":"A pénzmozgás véglegesen törlődik."} {confirmAction.kind!=="invoice"?"Ezt a műveletet nem lehet visszavonni.":""}</p></div><div className="modal-actions"><button type="button" className="cancel-button" onClick={()=>closeModal(()=>setConfirmAction(null))}>Mégsem</button><button type="button" className="confirm-delete-button" onClick={()=>{if(confirmAction.kind==="sale"){setSales(xs=>xs.filter(x=>x.id!==confirmAction.id));setToast("Tranzakció törölve, a vendég egyenlege frissült.");}else if(confirmAction.kind==="movement"){setMovements(xs=>xs.filter(x=>x.id!==confirmAction.id));setToast("Pénzmozgás törölve.");}else{markInvoiced(confirmAction.id);setToast("Tranzakció számlázottnak jelölve.");}closeModal(()=>setConfirmAction(null));}}>{confirmAction.kind==="invoice"?"Igen, kiállítottam":"Törlés"}</button></div></div></div>}
+{toast&&<div className="repwise-toast" role="status">{toast}<button onClick={()=>setToast("")} aria-label="Bezárás"><X size={15}/></button></div>}
+    </main>
+  );
+}

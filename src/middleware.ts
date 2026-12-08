@@ -58,7 +58,7 @@ export async function middleware(request: NextRequest) {
   }
 
   const loginUrl = new URL("/belepes", request.url);
-  loginUrl.searchParams.set("next", path);
+  loginUrl.searchParams.set("next", `${path}${request.nextUrl.search}`);
   return NextResponse.redirect(loginUrl);
 }
 

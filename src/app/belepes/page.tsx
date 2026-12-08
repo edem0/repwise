@@ -29,7 +29,9 @@ export default function LoginPage() {
         setLoading(false);
         return;
       }
-      window.location.replace("/");
+      const requestedNext = new URLSearchParams(window.location.search).get("next");
+      const next = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && requestedNext !== "/belepes" ? requestedNext : "/";
+      window.location.replace(next);
     } catch {
       setError("Nem sikerült kapcsolódni. Ellenőrizd az internetkapcsolatot.");
       setLoading(false);

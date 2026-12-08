@@ -421,3 +421,19 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 .report-list-total{color:#294a32;font-size:15px;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.report-kpis{grid-template-columns:1fr;gap:11px}.report-kpi{padding:17px 19px}.report-filter-card{align-items:stretch;padding:16px;gap:12px}.report-filter-card .traffic-date-label{min-width:100%;width:100%}.report-period-label{margin:0}.report-chart-section{padding:17px 14px}.report-chart-wrap{padding-left:58px}.report-chart{height:150px}.report-register-grid{grid-template-columns:1fr 1fr}.report-register-card{padding:15px}.report-register-card>strong{font-size:18px}}
 @media(max-width:420px){.report-register-grid{grid-template-columns:1fr}}
+
+/* Egységes lapozó a hosszú listákhoz */
+.pagination-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;min-height:68px;padding:12px 14px;margin:12px 0 24px;background:#fff;border:1px solid #e1e6e2;border-radius:12px;box-shadow:0 2px 8px #183d2807;color:#1f2922;font-size:13px}
+.pagination-controls{display:flex;align-items:center;gap:6px}
+.pagination-controls button{min-width:38px;height:38px;display:grid;place-items:center;padding:0 9px;border:1px solid #d5dce0;border-radius:9px;background:#fff;color:#1f2922;font-weight:600;cursor:pointer}
+.pagination-controls button:disabled{opacity:.42;cursor:not-allowed}
+.pagination-controls button.is-current{background:#2692d5;border-color:#2692d5;color:#fff}
+.pagination-page-wrap{display:flex;align-items:center;gap:6px}
+.pagination-ellipsis{color:#8a958d}
+.pagination-count{margin-left:auto;font-weight:600;white-space:nowrap}
+.pagination-size{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pagination-size select{height:38px;min-width:78px;padding:0 12px;border:1px solid #cfd8dc;border-radius:9px;background:#fff;color:#26352b;font:inherit}
+.guest-heading-actions .guest-deposit-button{height:40px;min-width:112px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 15px;border:1px solid #6e9e54;border-radius:9px;background:#6e9e54;color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.guest-heading-actions .guest-deposit-button:hover{background:#5e8e45;border-color:#5e8e45}
+.guest-heading-actions .guest-deposit-button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:650px){.pagination-bar{gap:10px;padding:11px}.pagination-controls{gap:4px}.pagination-controls button{min-width:33px;height:34px;padding:0 6px}.pagination-count{margin-left:0;order:3;width:100%}.pagination-size{margin-left:auto}.guest-heading-actions .guest-deposit-button{height:38px;min-width:0}}

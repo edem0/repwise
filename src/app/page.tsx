@@ -437,7 +437,7 @@ export default function Home() {
               </div>
               <div className="section-heading log-table-heading"><div><h2>Kasszánkénti forgalom</h2><p className="muted">Nyitó, értékesítés, befizetés, kivét és záróösszeg.</p></div></div>
               <div className="table-scroll"><table className="traffic-table"><thead><tr><th>Kassza</th><th>Nyitó</th><th>Értékesítés</th><th>Befizetés</th><th>Kivét</th><th>Elméleti záró</th><th>Tényleges záró</th></tr></thead><tbody>{registers.map(r=>{const opening=selectedLogDay.opening[r.id]||0;const rs=logSales.filter(x=>x.registerId===r.id).reduce((a,x)=>a+x.price,0);const ms=logMovements.filter(x=>x.registerId===r.id);const plus=ms.filter(x=>x.amount>0).reduce((a,x)=>a+x.amount,0);const minus=ms.filter(x=>x.amount<0).reduce((a,x)=>a+Math.abs(x.amount),0);const closing=selectedLogDay.closing?.[r.id];return <tr key={r.id}><td><span className="traffic-register"><i style={{background:r.color}}/>{r.name}</span></td><td>{money.format(opening)}</td><td>{money.format(rs)}</td><td className="positive-money">{money.format(plus)}</td><td className="negative-money">{money.format(minus)}</td><td><strong>{money.format(opening+rs+plus-minus)}</strong></td><td>{closing===undefined?"—":money.format(closing)}</td></tr>})}</tbody></table></div>
-
+            </section>
           </div>:<div className="empty-sales"><div className="empty-sales-icon"><Activity size={20}/></div><span>Még nincs lezárt nap.</span></div>}
         </div>
         ) : active === "Vendégek" ? (

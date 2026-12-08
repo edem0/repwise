@@ -393,3 +393,31 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 .guest-notes-editor:focus{border-color:#9bb58e;box-shadow:0 0 0 3px #8bcf6520}
 .guest-notes-editor:empty:before{content:attr(data-placeholder);color:#9aa59a;pointer-events:none}
 .guest-notes-editor p{margin:0 0 8px}
+
+/* Riportok / Pénzügy */
+.report-page .page-heading{margin-bottom:24px}
+.report-filter-card{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;padding:20px 22px;margin:22px 0 20px;background:#fff;border:1px solid #e3e9e1;border-radius:15px}
+.report-filter-card .traffic-date-label{min-width:190px}
+.report-period-label{display:flex;align-items:center;gap:9px;margin-left:auto;padding:12px 14px;color:#667568;font-size:13px;background:#f6f9f4;border-radius:10px}
+.report-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0 28px}
+.report-kpi{display:flex;flex-direction:column;gap:9px;min-width:0;padding:22px 23px;background:#fff;border:1px solid #e3e9e1;border-radius:15px;box-shadow:0 3px 14px #183d2807}
+.report-kpi>span{font-size:13px;font-weight:650;color:#77857a}
+.report-kpi>strong{font-size:clamp(21px,2.4vw,29px);font-weight:850;color:#294a32;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.report-kpi>small{font-size:11px;line-height:1.45;color:#8a968c}
+.report-kpi-primary{background:#f8fbf6;border-color:#dce8d6}
+.report-section{margin:28px 0 34px}
+.report-section .section-heading{margin-bottom:16px}
+.report-register-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+.report-register-card{display:flex;flex-direction:column;gap:14px;padding:19px 20px;background:#fff;border:1px solid #e3e9e1;border-radius:13px}
+.report-register-name{display:flex;align-items:center;gap:9px;color:#718075;font-size:13px;font-weight:650}
+.report-register-name i{width:7px;height:20px;border-radius:5px}
+.report-register-card>strong{font-size:22px;color:#294a32;font-variant-numeric:tabular-nums}
+.report-chart-section{padding:21px 22px;background:#fff;border:1px solid #e3e9e1;border-radius:15px}
+.report-chart-wrap{position:relative;padding:6px 0 0 76px}
+.report-chart-y{position:absolute;left:0;top:3px;bottom:25px;display:flex;flex-direction:column;justify-content:space-between;color:#8b978d;font-size:10px}
+.report-chart{display:block;width:100%;height:180px;overflow:visible}
+.report-chart line{stroke:#edf1eb;stroke-width:1}
+.report-chart-x{display:flex;justify-content:space-between;padding-top:7px;color:#8b978d;font-size:10px}
+.report-list-total{color:#294a32;font-size:15px;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.report-kpis{grid-template-columns:1fr;gap:11px}.report-kpi{padding:17px 19px}.report-filter-card{align-items:stretch;padding:16px;gap:12px}.report-filter-card .traffic-date-label{min-width:100%;width:100%}.report-period-label{margin:0}.report-chart-section{padding:17px 14px}.report-chart-wrap{padding-left:58px}.report-chart{height:150px}.report-register-grid{grid-template-columns:1fr 1fr}.report-register-card{padding:15px}.report-register-card>strong{font-size:18px}}
+@media(max-width:420px){.report-register-grid{grid-template-columns:1fr}}

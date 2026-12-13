@@ -222,6 +222,8 @@ export default function Home() {
   useEffect(()=>{const onKeyDown=(event:KeyboardEvent)=>{if(event.key!=="F2"||event.repeat)return;const target=event.target as HTMLElement|null;if(target?.closest("input,textarea,select,[contenteditable=true],[role=dialog]"))return;event.preventDefault();setEditingSaleId(null);setSaleGuestId("");setSaleTypeId("");setSaleRegisterId("");setSalePaymentMethod("cash");setSaleError("");setSaleOpen(true);};window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown);},[]);
   const todayKey=new Date().toLocaleDateString("sv-SE");
   const todaySales=sales.filter(x=>x.dateKey===todayKey);
+  const nextAppointment=appointments.filter(x=>new Date(x.dateKey+"T"+x.startTime+":00")>=new Date()).sort((a,b)=>(a.dateKey+a.startTime).localeCompare(b.dateKey+b.startTime))[0]||null;
+  const todayTurnover=todaySales.reduce((sum,x)=>sum+x.price,0);
   const overdueDay=Boolean(day&&!day.closedAt&&day.dateKey<todayKey);
   const invoiceDaySales=overdueDay?sales.filter(x=>x.dateKey===day!.dateKey):todaySales;
   const dayOperationDate=dayModal==="close"&&day?day.dateKey:todayKey;
@@ -566,6 +568,29 @@ export default function Home() {
                   <div className="register-card-actions"><button className="icon-action edit-action" onClick={() => openEdit(item)} title="Szerkesztés" aria-label={item.name+" szerkesztése"}><Pencil size={16}/></button><button className="icon-action restore-action" onClick={() => toggleRegister(item.id)} title="Kassza újraaktiválása" aria-label={item.name+" újraaktiválása"}><Power size={16}/></button></div>
                 </article>)}</div> : <div className="inactive-empty">Nincsenek inaktív kasszák.</div>}
             </details>
+            <footer className="page-footer"><span>Repwise <span className="footer-separator">·</span> Személyes forgalomkezelő</span><span>Egyszerűen. Átláthatóan.</span></footer>
+          </div>
+        ) : active === "Áttekintés" ? (
+          <div className="page-content dashboard-page">
+            <div className="dashboard-welcome"><div><div className="eyebrow">SZEMÉLYES VEZÉRLŐPULT</div><h1>Szia, Ádám! 👋</h1><p className="muted">Itt van minden fontos információ a mai napodhoz.</p></div><div className="dashboard-live"><span className="clock-dot"/><span>{budapestTime}</span></div></div>
+            <div className="dashboard-status-row">
+              <button className={`dashboard-day-card ${overdueDay?"is-overdue":isDayOpen?"is-open":"is-closed"}`} onClick={() => openDayDialog(isDayOpen||overdueDay?"close":"open")}><span className="dashboard-day-icon"><Clock3 size={22}/></span><span className="dashboard-day-copy"><small>NAPI ÁLLAPOT</small><strong>{overdueDay?"Elmaradt zárás":isDayOpen?"Nyitva":"Zárva"}</strong><em>{overdueDay?"Elmaradt nap lezárása":isDayOpen?"Nap lezárása":"Nap megnyitása"}</em></span><ChevronRight size={19}/></button>
+              <div className="dashboard-date-card"><span className="dashboard-card-icon"><CalendarDays size={21}/></span><div><small>MAI DÁTUM</small><strong>{new Date().toLocaleDateString("hu-HU",{year:"numeric",month:"long",day:"numeric",weekday:"long"})}</strong><span>Legyen eredményes napod!</span></div></div>
+            </div>
+            <div className="dashboard-feature-grid">
+              <button type="button" className="dashboard-next-card" onClick={()=>{setActive("Naptár");setSelectedCalendarDate(nextAppointment?.dateKey||todayKey);setCalendarMonth(new Date((nextAppointment?.dateKey||todayKey)+"T12:00:00"));}}>
+                <div className="dashboard-feature-top"><span className="dashboard-feature-icon"><CalendarDays size={21}/></span><span className="dashboard-feature-label">KÖVETKEZŐ EDZÉS</span><span className="dashboard-feature-arrow"><ChevronRight size={17}/></span></div>
+                {nextAppointment?<><strong className="dashboard-next-name">{nextAppointment.guestName}</strong><div className="dashboard-next-time"><Clock3 size={16}/><span>{new Date(nextAppointment.dateKey+"T12:00:00").toLocaleDateString("hu-HU",{month:"long",day:"numeric",weekday:"long"})} · {nextAppointment.startTime}</span></div><span className="dashboard-next-hint">Részletek megtekintése a naptárban</span></>:<><strong className="dashboard-next-name">Még nincs következő edzés</strong><span className="dashboard-next-hint">Rögzíts egy új időpontot a naptárban.</span></>}
+              </button>
+              <div className="dashboard-summary-card"><div className="dashboard-feature-top"><span className="dashboard-feature-icon"><Wallet size={21}/></span><span className="dashboard-feature-label">MAI FORGALOM</span></div><strong className="dashboard-summary-value">{money.format(todayTurnover)}</strong><span className="dashboard-summary-note">{todaySales.length} rögzített értékesítés ma</span><button type="button" onClick={()=>setActive("Forgalom")}>Forgalom megtekintése <ChevronRight size={15}/></button></div>
+              <div className="dashboard-summary-card"><div className="dashboard-feature-top"><span className="dashboard-feature-icon"><Users size={21}/></span><span className="dashboard-feature-label">VENDÉGEK</span></div><strong className="dashboard-summary-value">{guests.length}</strong><span className="dashboard-summary-note">Nyilvántartott vendég</span><button type="button" onClick={()=>setActive("Vendégek")}>Vendégek megtekintése <ChevronRight size={15}/></button></div>
+            </div>
+            <section className="dashboard-section"><div className="dashboard-section-heading"><div><span className="eyebrow">NAPI ÖSSZESÍTŐ</span><h2>Kasszák mai forgalma</h2></div><span className="dashboard-section-date">MA</span></div>
+              {registers.filter(r=>r.active).length?<div className="dashboard-register-grid">{registers.filter(r=>r.active).map(r=><div className="dashboard-register" key={r.id}><span className="register-color" style={{background:r.color}}/><strong>{r.name}</strong><b>{money.format(registerSaleAmount(todaySales,r.id))}</b></div>)}</div>:<div className="empty-registers"><div className="empty-icon"><Wallet size={22}/></div><div><strong>Még nincsenek kasszák</strong><p>A kezdéshez hozz létre egy kasszát a Beállításokban.</p></div><button className="secondary-button" onClick={()=>{setActive("Kasszák");setExpanded(["Beállítások"]);}}>Kasszák beállítása <ChevronRight size={15}/></button></div>}
+            </section>
+            <section className="dashboard-section dashboard-recent-section"><div className="dashboard-section-heading"><div><span className="eyebrow">TRANZAKCIÓK</span><h2>Legutóbbi értékesítések</h2></div><button type="button" className="dashboard-text-link" onClick={()=>setActive("Előzmények")}>Összes megtekintése <ChevronRight size={15}/></button></div>
+              {todaySales.length?<div className="dashboard-recent-list">{todaySales.slice(0,4).map(x=><article className="dashboard-recent-item" key={x.id}><span className="dashboard-recent-avatar">{x.guestName.slice(0,1).toLocaleUpperCase("hu")}</span><div><strong>{x.guestName}</strong><small>{x.sessionName} · {new Date(x.createdAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</small></div><b>{money.format(x.price)}</b></article>)}</div>:<div className="dashboard-empty-recent">Ma még nem történt értékesítés.</div>}
+            </section>
             <footer className="page-footer"><span>Repwise <span className="footer-separator">·</span> Személyes forgalomkezelő</span><span>Egyszerűen. Átláthatóan.</span></footer>
           </div>
         ) : (

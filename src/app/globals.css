@@ -437,3 +437,9 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 .guest-heading-actions .guest-deposit-button:hover{background:#5e8e45;border-color:#5e8e45}
 .guest-heading-actions .guest-deposit-button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:650px){.pagination-bar{gap:10px;padding:11px}.pagination-controls{gap:4px}.pagination-controls button{min-width:33px;height:34px;padding:0 6px}.pagination-count{margin-left:0;order:3;width:100%}.pagination-size{margin-left:auto}.guest-heading-actions .guest-deposit-button{height:38px;min-width:0}}
+
+.status-card.status-overdue{background:#541b20;border:1px solid #3b1015;box-shadow:inset 4px 0 0 #21080c}
+.status-card.status-overdue:hover{background:#632027;border-color:#8a3039}
+.status-card.status-overdue .status-symbol{background:#762b34;color:#fff}
+.status-card.status-overdue .status-copy span{color:#e8b8bc}
+.status-card.status-overdue .status-copy strong,.status-card.status-overdue .status-action{color:#fff}

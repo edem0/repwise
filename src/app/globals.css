@@ -470,3 +470,32 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
  .logs-page .log-day-list{display:grid;grid-template-columns:1fr}
  .logs-page .log-day-card{min-height:80px;padding:15px}
 }
+
+
+/* Egységes, teljes szélességű tartalomterület minden oldalon */
+.main-area>.page-content,
+.main-area .page-content{
+  width:100%;
+  max-width:none;
+  margin-left:0;
+  margin-right:0;
+  padding-left:clamp(24px,3vw,52px);
+  padding-right:clamp(24px,3vw,52px);
+}
+.main-area .page-content.settings-page{
+  max-width:none;
+}
+@media(max-width:1000px){
+  .main-area>.page-content,
+  .main-area .page-content{
+    padding-left:24px;
+    padding-right:24px;
+  }
+}
+@media(max-width:700px){
+  .main-area>.page-content,
+  .main-area .page-content{
+    padding-left:17px;
+    padding-right:17px;
+  }
+}

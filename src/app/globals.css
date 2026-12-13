@@ -586,3 +586,11 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 .guest-activate-button{border-color:#6e9e54;background:#6e9e54}
 .guest-activate-button:hover{background:#5e8e45;border-color:#5e8e45}
 @media(max-width:760px){.guest-heading-actions{flex-wrap:wrap}.guest-heading-actions .secondary-button{order:2}.guest-heading-actions .guest-deactivate-button,.guest-heading-actions .guest-activate-button{order:1}}
+
+
+/* Guest profile and balance side-by-side */
+.guest-overview-row{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px;align-items:stretch;margin:26px 0 34px}
+.guest-overview-row .guest-profile-card{min-width:0;margin:0}
+.guest-overview-row .guest-balance-tile{width:100%;min-width:0;min-height:130px;justify-content:center;align-self:stretch;margin:0;padding:18px 19px}
+.guest-overview-row .guest-balance-tile>strong{font-size:23px}
+@media(max-width:760px){.guest-overview-row{grid-template-columns:minmax(0,1fr);gap:12px;margin:20px 0 28px}.guest-overview-row .guest-balance-tile{min-height:105px}}

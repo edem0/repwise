@@ -499,3 +499,17 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
     padding-right:17px;
   }
 }
+
+
+/* Értékesítés: sikeres rögzítés animált visszajelzése */
+.sale-success-state{min-height:290px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 16px 38px;animation:sale-success-content-in .28s ease both}
+.sale-success-mark{width:82px;height:82px;margin:0 0 22px;filter:drop-shadow(0 7px 14px #4f9b3920)}
+.sale-success-mark svg{display:block;width:100%;height:100%;overflow:visible}
+.sale-success-circle{fill:#eff8e9;stroke:#72b94d;stroke-width:2.5;stroke-dasharray:145;stroke-dashoffset:145;animation:sale-success-circle .55s cubic-bezier(.22,.8,.25,1) .08s forwards}
+.sale-success-check{fill:none;stroke:#4e9635;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:34;stroke-dashoffset:34;animation:sale-success-check .32s ease .48s forwards}
+.sale-success-state h3{margin:0;color:#294a32;font-size:21px;font-weight:800;letter-spacing:-.02em}
+.sale-success-state p{margin:8px 0 0;color:#829087;font-size:13px}
+@keyframes sale-success-circle{to{stroke-dashoffset:0}}
+@keyframes sale-success-check{to{stroke-dashoffset:0}}
+@keyframes sale-success-content-in{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.sale-success-state,.sale-success-circle,.sale-success-check{animation:none!important}.sale-success-circle,.sale-success-check{stroke-dashoffset:0}}

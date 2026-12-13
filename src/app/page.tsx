@@ -384,7 +384,7 @@ export default function Home() {
               </button>
               {hasChildren && isExpanded && <div className="subnav">{item.children?.map((child) =>
                 <button key={child} className={`subnav-item ${active === child ? "subnav-active" : ""}`} onClick={() => {if(active==="Vendégek"&&child!=="Vendégek"){setSelectedGuestId(null);setGuestNotesDraft("");}setActive(child); setMobileNav(false);}}>
-                  <span className="subnav-dot" />{child}
+                  <span className="subnav-dot" />{child==="Számlázási beállítások"?"Számlázás":child}
                 </button>)}</div>}
             </div>;
           })}

@@ -15,7 +15,8 @@ type DayRecord = { dateKey:string; openedAt:string; closedAt:string|null; openin
 type MoneyMovement = { id:string; registerId:string; registerName:string; amount:number; note:string; createdAt:string; dateKey:string };
 type CalendarAppointment = { id:string; guestId:string; guestName:string; dateKey:string; startTime:string; endTime:string; note:string };
 const nav = [
-  { label: "Áttekintés", icon: LayoutDashboard, children: ["Naptár"] },
+  { label: "Áttekintés", icon: LayoutDashboard },
+  { label: "Naptár", icon: CalendarDays },
   { label: "Napi bevételek", icon: Wallet, children: ["Forgalom", "Előzmények"] },
   { label: "Számlázás", icon: FileText },
   { label: "Pénzmozgás", icon: ArrowDownLeft },
@@ -46,7 +47,7 @@ function Pagination({total,page,setPage,size,setSize}:{total:number;page:number;
 
 export default function Home() {
   const [active, setActive] = useState("Áttekintés");
-  const [expanded, setExpanded] = useState<string[]>(["Áttekintés"]);
+  const [expanded, setExpanded] = useState<string[]>([]);
   const [saleOpen, setSaleOpen] = useState(false);
   const [saleSuccess,setSaleSuccess]=useState(false);
   const [appointments,setAppointments]=useState<CalendarAppointment[]>([]);

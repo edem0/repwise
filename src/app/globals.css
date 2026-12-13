@@ -443,3 +443,30 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 .status-card.status-overdue .status-symbol{background:#762b34;color:#fff}
 .status-card.status-overdue .status-copy span{color:#e8b8bc}
 .status-card.status-overdue .status-copy strong,.status-card.status-overdue .status-action{color:#fff}
+
+
+/* Zárások: teljes szélességű archívum és nagyobb napcsempék */
+.logs-page{width:100%;max-width:none;padding-left:clamp(28px,3.2vw,58px);padding-right:clamp(28px,3.2vw,58px)}
+.logs-page .log-layout{grid-template-columns:minmax(340px, min(38%, 460px)) minmax(0,1fr);gap:26px;margin-top:26px}
+.logs-page .log-day-list{gap:13px}
+.logs-page .log-day-card{min-height:94px;padding:20px 19px;gap:15px;border-radius:15px}
+.logs-page .log-day-card>span{gap:7px}
+.logs-page .log-day-card strong{font-size:15px}
+.logs-page .log-day-card small{font-size:12px}
+.logs-page .log-day-card b{font-size:14px}
+.logs-page .log-day-card>svg{width:21px;height:21px}
+.logs-page .log-detail{min-height:420px;padding:28px}
+@media(max-width:900px) and (min-width:701px){
+ .logs-page{padding-left:22px;padding-right:22px}
+ .logs-page .log-layout{grid-template-columns:minmax(280px,38%) minmax(0,1fr);gap:17px}
+ .logs-page .log-day-card{min-height:88px;padding:17px 14px;gap:10px}
+ .logs-page .log-day-card strong{font-size:13px}
+ .logs-page .log-day-card small{font-size:10px}
+ .logs-page .log-day-card b{font-size:12px}
+}
+@media(max-width:700px){
+ .logs-page{padding-left:17px;padding-right:17px}
+ .logs-page .log-layout{grid-template-columns:1fr}
+ .logs-page .log-day-list{display:grid;grid-template-columns:1fr}
+ .logs-page .log-day-card{min-height:80px;padding:15px}
+}

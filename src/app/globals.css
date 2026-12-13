@@ -515,3 +515,61 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 @media(prefers-reduced-motion:reduce){.sale-success-state,.sale-success-circle,.sale-success-check{animation:none!important}.sale-success-circle,.sale-success-check{stroke-dashoffset:0}}
 
 .calendar-page{padding-bottom:44px}.calendar-heading{align-items:center}.calendar-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);gap:22px;align-items:start}.calendar-month-card,.calendar-day-card{background:#fff;border:1px solid #e8ede8;border-radius:20px;padding:26px;box-shadow:0 5px 22px #193c2410;min-width:0}.calendar-month-toolbar,.calendar-day-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.calendar-month-toolbar h2,.calendar-day-header h2{margin:0 0 5px;color:#183a2a;font-size:21px;font-weight:800;text-transform:capitalize}.calendar-month-toolbar p,.calendar-day-header p{margin:0;font-size:13px}.calendar-month-nav{display:flex;align-items:center;gap:7px}.calendar-month-nav button{height:38px;min-width:38px;border:1px solid #e5ebe5;border-radius:10px;background:#fff;color:#40584a;font-weight:700;display:grid;place-items:center;cursor:pointer}.calendar-month-nav button:hover{background:#f2f8ee;border-color:#cfe2c4}.calendar-month-nav button:nth-child(2){padding:0 13px}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.calendar-weekdays{margin-bottom:8px}.calendar-weekdays div{text-align:center;color:#8a978e;font-size:12px;font-weight:750;padding:8px 0}.calendar-day{height:clamp(54px,6.1vw,78px);border:1px solid transparent;border-radius:12px;background:#f8faf7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#263c2d;font-weight:650;font-size:15px;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}.calendar-day:hover{background:#eef6e9;border-color:#d8e9cf;transform:translateY(-1px)}.calendar-day.is-selected{background:#eaf6df;border:1.5px solid #75b84e;color:#28612c;box-shadow:0 2px 8px #6aa94318}.calendar-day.is-today:not(.is-selected){border-color:#b9d6ad;color:#3f7b36}.calendar-day-dots{display:flex;gap:3px;height:5px}.calendar-day-dots b{width:5px;height:5px;border-radius:50%;background:#79b957}.calendar-day-empty{height:clamp(54px,6.1vw,78px)}.calendar-legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;color:#849087;font-size:11px}.calendar-legend span{display:flex;align-items:center;gap:7px}.calendar-legend-dot,.calendar-legend-today{width:8px;height:8px;border-radius:50%;background:#79b957}.calendar-legend-today{background:#fff;border:1.5px solid #77ae5b}.calendar-day-card{min-height:430px}.calendar-day-header{align-items:flex-start}.calendar-day-header .eyebrow{display:block;margin-bottom:8px}.calendar-add-button{white-space:nowrap;padding:11px 16px}.calendar-appointment-list{display:flex;flex-direction:column}.calendar-appointment{display:grid;grid-template-columns:66px minmax(0,1fr) auto;gap:13px;align-items:center;padding:15px 0;border-top:1px solid #edf1ed}.calendar-appointment-time{display:flex;flex-direction:column;gap:3px;border-left:3px solid #83bf5b;padding-left:10px}.calendar-appointment-time strong{font-size:15px;color:#294c32;font-variant-numeric:tabular-nums}.calendar-appointment-time span{font-size:12px;color:#9aa39c;font-variant-numeric:tabular-nums}.calendar-appointment-info{min-width:0;display:flex;flex-direction:column;gap:4px}.calendar-appointment-info strong{font-size:14px;color:#2b3d30;overflow-wrap:anywhere}.calendar-appointment-info p{margin:0;color:#8b968d;font-size:12px;overflow-wrap:anywhere}.calendar-appointment-actions{display:flex;gap:6px}.calendar-appointment-actions button{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#fff;cursor:pointer;transition:background .15s,transform .15s}.calendar-edit-button{border:1px solid #f0d99b;color:#bd8a21}.calendar-edit-button:hover{background:#fff7e5;transform:translateY(-1px)}.calendar-delete-button{border:1px solid #f1caca;color:#d45a5a}.calendar-delete-button:hover{background:#fff0f0;transform:translateY(-1px)}.calendar-empty{min-height:270px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}.calendar-empty>div{width:54px;height:54px;border-radius:17px;background:#f0f7eb;color:#75ae55;display:grid;place-items:center;margin-bottom:14px}.calendar-empty strong{font-size:15px;color:#3d5142}.calendar-empty p{font-size:12px;color:#8c988f;margin:7px 0 15px}.calendar-empty-add{display:flex;align-items:center;gap:5px;border:0;background:transparent;color:#5e9d3e;font-weight:750;cursor:pointer}.appointment-time-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.appointment-modal{max-width:520px}@media(max-width:1100px){.calendar-layout{grid-template-columns:1fr}.calendar-day-card{min-height:0}.calendar-day-empty,.calendar-day{height:clamp(58px,9vw,84px)}}@media(max-width:700px){.calendar-heading{align-items:flex-start;flex-direction:column;gap:14px}.calendar-heading>.primary-button{width:100%;justify-content:center}.calendar-layout{gap:14px}.calendar-month-card,.calendar-day-card{padding:15px;border-radius:15px}.calendar-month-toolbar{gap:8px;margin-bottom:16px}.calendar-month-toolbar h2{font-size:18px}.calendar-month-toolbar p{font-size:11px}.calendar-month-nav{gap:4px}.calendar-month-nav button{height:34px;min-width:34px}.calendar-grid{gap:4px}.calendar-weekdays div{font-size:10px;padding:5px 0}.calendar-day,.calendar-day-empty{height:48px;border-radius:9px;font-size:13px;gap:4px}.calendar-day-dots b{width:4px;height:4px}.calendar-legend{margin-top:13px;gap:12px;font-size:10px}.calendar-day-header{flex-direction:column;gap:12px;margin-bottom:12px}.calendar-day-header h2{font-size:17px}.calendar-add-button{width:100%;justify-content:center}.calendar-appointment{grid-template-columns:52px minmax(0,1fr) auto;gap:8px;padding:12px 0}.calendar-appointment-actions{gap:4px}.calendar-appointment-actions button{width:31px;height:31px}.calendar-appointment-info strong{font-size:13px}.calendar-appointment-time{padding-left:7px}.calendar-appointment-time strong{font-size:13px}.calendar-empty{min-height:210px}.appointment-time-grid{gap:10px}}
+
+
+/* Overview dashboard refresh */
+.dashboard-page{max-width:1320px;padding-top:34px;padding-bottom:48px}
+.dashboard-welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:28px}
+.dashboard-welcome h1{margin:5px 0 7px;color:#183a2a;font-size:32px;letter-spacing:-1.1px;font-weight:850}
+.dashboard-welcome p{margin:0;font-size:14px}
+.dashboard-live{display:flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid #e6ece5;background:#fff;border-radius:12px;color:#49624f;font-size:14px;font-weight:750;font-variant-numeric:tabular-nums}
+.dashboard-status-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+.dashboard-day-card,.dashboard-date-card{min-height:100px;border:1px solid #e7ece6;border-radius:17px;background:#fff;padding:19px 21px;display:flex;align-items:center;gap:15px;text-align:left;box-shadow:0 5px 18px #193c2408}
+.dashboard-day-card{cursor:pointer;justify-content:flex-start;color:#24452f;transition:.18s}
+.dashboard-day-card:hover{transform:translateY(-2px);box-shadow:0 9px 24px #193c2412}
+.dashboard-day-card>svg{margin-left:auto}
+.dashboard-day-icon,.dashboard-card-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:14px;background:#eff8e8;color:#548d3c}
+.dashboard-day-card.is-overdue .dashboard-day-icon{background:#fff0ed;color:#c45c4d}
+.dashboard-day-card.is-open .dashboard-day-icon{background:#eaf7ed;color:#32834c}
+.dashboard-day-copy,.dashboard-date-card>div{display:flex;flex-direction:column;gap:4px}
+.dashboard-day-copy small,.dashboard-date-card small{font-size:9px;letter-spacing:1.15px;color:#849087;font-weight:800}
+.dashboard-day-copy strong,.dashboard-date-card strong{font-size:17px;color:#193a2a}
+.dashboard-day-copy em{font-size:11px;color:#7a897d;font-style:normal}
+.dashboard-date-card{color:#24452f}
+.dashboard-date-card>div>span{font-size:11px;color:#8a958c}
+.dashboard-feature-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:18px;margin-bottom:27px}
+.dashboard-next-card,.dashboard-summary-card{min-height:190px;border-radius:18px;padding:21px 22px;text-align:left;display:flex;flex-direction:column;align-items:flex-start}
+.dashboard-next-card{border:0;background:linear-gradient(135deg,#234b34 0%,#326545 100%);color:white;cursor:pointer;box-shadow:0 10px 24px #244b3525;transition:.18s}
+.dashboard-next-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px #244b3530}
+.dashboard-feature-top{width:100%;display:flex;align-items:center;gap:10px;margin-bottom:17px}
+.dashboard-feature-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#ffffff1a;color:inherit}
+.dashboard-feature-label{font-size:9px;letter-spacing:1.15px;font-weight:850;opacity:.78}
+.dashboard-feature-arrow{margin-left:auto;opacity:.75}
+.dashboard-next-name{font-size:23px;line-height:1.2;font-weight:850;letter-spacing:-.4px;margin:0 0 10px}
+.dashboard-next-time{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:#e5f2e7}
+.dashboard-next-hint{margin-top:auto;padding-top:13px;font-size:10px;color:#c3d9c7}
+.dashboard-summary-card{background:#fff;border:1px solid #e7ece6;box-shadow:0 5px 18px #193c2408}
+.dashboard-summary-card .dashboard-feature-icon{background:#eff8e8;color:#548d3c}
+.dashboard-summary-card .dashboard-feature-label{color:#849087}
+.dashboard-summary-value{font-size:27px;line-height:1.1;letter-spacing:-.7px;color:#1b3d2b;font-weight:850;margin:1px 0 5px}
+.dashboard-summary-note{font-size:11px;color:#8a958c}
+.dashboard-summary-card>button,.dashboard-text-link{display:flex;align-items:center;gap:3px;border:0;background:none;color:#5d8e43;font-size:11px;font-weight:800;padding:0;cursor:pointer}
+.dashboard-summary-card>button{margin-top:auto;padding-top:14px}
+.dashboard-section{background:#fff;border:1px solid #e7ece6;border-radius:18px;padding:22px 24px;margin-bottom:20px;box-shadow:0 5px 18px #193c2408}
+.dashboard-section-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:17px}
+.dashboard-section-heading .eyebrow{display:block;margin-bottom:5px}
+.dashboard-section-heading h2{margin:0;color:#1b3d2b;font-size:19px;font-weight:820}
+.dashboard-section-date{font-size:9px;font-weight:850;letter-spacing:1px;color:#638b4b;background:#eff8e8;border-radius:20px;padding:6px 10px}
+.dashboard-page .dashboard-register-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px}
+.dashboard-page .dashboard-register{border:1px solid #edf1ec;border-radius:12px;background:#fbfcfa;padding:14px 15px;min-height:58px}
+.dashboard-recent-list{display:flex;flex-direction:column}
+.dashboard-recent-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #eff2ee}
+.dashboard-recent-item:first-child{border-top:0;padding-top:0}
+.dashboard-recent-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#eff7e9;color:#4e8439;font-weight:850}
+.dashboard-recent-item>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dashboard-recent-item>div strong{font-size:13px;color:#294532}
+.dashboard-recent-item>div small{font-size:11px;color:#8b958d}
+.dashboard-recent-item>b{margin-left:auto;font-size:13px;color:#294532}
+.dashboard-empty-recent{padding:18px 0;color:#8b958d;font-size:13px}
+@media(max-width:900px){.dashboard-feature-grid{grid-template-columns:1fr 1fr}.dashboard-next-card{grid-column:1/-1;min-height:170px}}
+@media(max-width:620px){.dashboard-page{padding:25px 17px 36px}.dashboard-welcome{align-items:flex-start}.dashboard-welcome h1{font-size:26px}.dashboard-live{padding:9px 11px;font-size:12px}.dashboard-status-row{grid-template-columns:1fr;gap:11px}.dashboard-feature-grid{grid-template-columns:1fr;gap:11px}.dashboard-next-card{grid-column:auto}.dashboard-next-card,.dashboard-summary-card{min-height:165px}.dashboard-section{padding:18px 16px}.dashboard-section-heading h2{font-size:17px}}

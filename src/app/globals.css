@@ -589,7 +589,7 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 
 
 /* Guest profile and balance side-by-side */
-.guest-overview-row{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px;align-items:stretch;margin:26px 0 34px}
+.guest-overview-row{display:grid;grid-template-columns:minmax(0,1fr) 345px;gap:16px;align-items:stretch;margin:26px 0 34px}
 .guest-overview-row .guest-profile-card{min-width:0;margin:0}
 .guest-overview-row .guest-balance-tile{width:100%;min-width:0;min-height:130px;justify-content:center;align-self:stretch;margin:0;padding:18px 19px}
 .guest-overview-row .guest-balance-tile>strong{font-size:23px}

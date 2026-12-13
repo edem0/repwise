@@ -82,6 +82,8 @@ export default function Home() {
   const [typeError, setTypeError] = useState("");
   const [guests, setGuests] = useState<Guest[]>([]);
   const [guestSearch, setGuestSearch] = useState("");
+  const [globalSearch,setGlobalSearch]=useState("");
+  const [globalSearchOpen,setGlobalSearchOpen]=useState(false);
   const [guestListPage,setGuestListPage]=useState(1); const [pageSize,setPageSize]=useState(15);
   const [guestSalesPage,setGuestSalesPage]=useState(1);
   const [balanceLedgerPage,setBalanceLedgerPage]=useState(1);
@@ -236,6 +238,26 @@ export default function Home() {
   const receivables=guests.reduce((sum,g)=>sum+Math.max(0,-guestBalance(g.id)),0);
   const overpayments=guests.reduce((sum,g)=>sum+Math.max(0,guestBalance(g.id)),0);
   const reportDaily=(()=>{const values=new Map<string,number>();reportSales.forEach(x=>values.set(x.dateKey,(values.get(x.dateKey)||0)+x.price));const days:number[]=[];if(reportStart&&reportEnd&&reportStart<=reportEnd){const cursor=new Date(reportStart+"T12:00:00");const end=new Date(reportEnd+"T12:00:00");let guard=0;while(cursor<=end&&guard<370){const key=cursor.toLocaleDateString("sv-SE");days.push(values.get(key)||0);cursor.setDate(cursor.getDate()+1);guard++;}}return days;})();
+  const globalSearchResults=globalSearch.trim().length<1?[]:(()=>{
+    const q=globalSearch.trim().toLocaleLowerCase("hu");
+    const items:{label:string;detail:string;target:string;guestId?:string}[]=[];
+    const pages=[["Áttekintés","Vezérlőpult"],["Forgalom","Napi bevételek"],["Előzmények","Napi bevételek"],["Számlázás","Pénzügyek"],["Pénzmozgás","Pénzügyek"],["Pénzügyek","Riportok"],["Zárások","Riportok"],["Vendégek",""] ,["Kasszák","Beállítások"],["Bérletek","Beállítások"],["Számlázási beállítások","Beállítások"]];
+    pages.forEach(([label,group])=>{if(label.toLocaleLowerCase("hu").includes(q))items.push({label,detail:group||"Oldal",target:label});});
+    guests.forEach(g=>{if([g.name,g.phone,g.email].some(v=>v?.toLocaleLowerCase("hu").includes(q)))items.push({label:g.name,detail:"Vendég"+(g.phone?" · "+g.phone:""),target:"Vendégek",guestId:g.id});});
+    sales.forEach(s=>{if([s.guestName,s.sessionName,s.registerName,s.dateKey].some(v=>v?.toLocaleLowerCase("hu").includes(q)))items.push({label:s.guestName+" · "+s.sessionName,detail:money.format(s.price)+" · "+s.dateKey,target:"Előzmények"});});
+    movements.forEach(m=>{if([m.note,m.registerName,m.dateKey].some(v=>v?.toLocaleLowerCase("hu").includes(q)))items.push({label:m.note,detail:m.registerName+" · "+money.format(m.amount),target:"Pénzmozgás"});});
+    registers.forEach(r=>{if(r.name.toLocaleLowerCase("hu").includes(q))items.push({label:r.name,detail:"Kassza",target:"Kasszák"});});
+    sessionTypes.forEach(t=>{if(t.name.toLocaleLowerCase("hu").includes(q))items.push({label:t.name,detail:"Bérlet / alkalomtípus · "+money.format(t.price),target:"Bérletek"});});
+    return items.slice(0,9);
+  })();
+  const openGlobalSearchResult=(item:{label:string;detail:string;target:string;guestId?:string})=>{
+    if(item.guestId){setSelectedGuestId(item.guestId);setBalancePage(false);setBalanceHistory(false);}
+    else if(item.target!=="Vendégek"){setSelectedGuestId(null);setGuestNotesDraft("");}
+    setActive(item.target);setGlobalSearch("");setGlobalSearchOpen(false);setMobileNav(false);
+    if(item.target==="Riportok")setExpanded(xs=>xs.includes("Riportok")?xs:[...xs,"Riportok"]);
+    if(item.target==="Beállítások")setExpanded(xs=>xs.includes("Beállítások")?xs:[...xs,"Beállítások"]);
+    if(item.target==="Napi bevételek")setExpanded(xs=>xs.includes("Napi bevételek")?xs:[...xs,"Napi bevételek"]);
+  };
   const reportMax=Math.max(1,...reportDaily);
   const reportPoints=reportDaily.map((v,i)=>{const x=40+(reportDaily.length<=1?0:i*720/(reportDaily.length-1));const y=150-(v/reportMax)*120;return x+","+y;}).join(" ");
 
@@ -398,6 +420,12 @@ export default function Home() {
         <header className="topbar">
           <button className="mobile-menu icon-button" onClick={() => setMobileNav(true)} aria-label="Menü megnyitása"><Menu size={21} /></button>
           <div className="breadcrumb"><span>Repwise</span><ChevronRight size={15} /><strong>{active}</strong></div>
+          <div className="global-search" onKeyDown={e=>{if(e.key==="Escape"){setGlobalSearchOpen(false);(e.currentTarget.querySelector("input") as HTMLInputElement|null)?.blur();}if(e.key==="Enter"&&globalSearchResults[0])openGlobalSearchResult(globalSearchResults[0]);}}>
+            <Search size={18}/>
+            <input aria-label="Globális keresés" placeholder="Keresés minden oldalon..." value={globalSearch} onFocus={()=>setGlobalSearchOpen(true)} onChange={e=>{setGlobalSearch(e.target.value);setGlobalSearchOpen(true);}}/>
+            {globalSearch&&<button type="button" className="global-search-clear" aria-label="Keresés törlése" onClick={()=>{setGlobalSearch("");setGlobalSearchOpen(true);}}><X size={15}/></button>}
+            {globalSearchOpen&&globalSearch.trim()&&<div className="global-search-results">{globalSearchResults.length?globalSearchResults.map((item,i)=><button type="button" key={item.target+"-"+item.label+"-"+i} className="global-search-result" onMouseDown={e=>e.preventDefault()} onClick={()=>openGlobalSearchResult(item)}><span><strong>{item.label}</strong><small>{item.detail}</small></span><ChevronRight size={16}/></button>):<div className="global-search-empty">Nincs találat erre a keresésre.</div>}</div>}
+          </div>
           <div className="top-actions"><button className="date-chip"><CalendarDays size={16} />2026. november 30.</button><button className="icon-button notification-button" aria-label="Értesítések"><Bell size={18} /><i /></button><button className="primary-button" onClick={() => {if(!isDayOpen){setSaleDayWarning(true);return;}setSaleError("");setSaleOpen(true);}}><Plus size={18} />Értékesítés</button></div>
         </header>
 

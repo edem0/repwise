@@ -46,7 +46,7 @@ function Pagination({total,page,setPage,size,setSize}:{total:number;page:number;
 
 export default function Home() {
   const [active, setActive] = useState("Áttekintés");
-  const [expanded, setExpanded] = useState<string[]>([]);
+  const [expanded, setExpanded] = useState<string[]>(["Áttekintés"]);
   const [saleOpen, setSaleOpen] = useState(false);
   const [saleSuccess,setSaleSuccess]=useState(false);
   const [appointments,setAppointments]=useState<CalendarAppointment[]>([]);
@@ -193,8 +193,7 @@ export default function Home() {
   useEffect(()=>{if(loaded){if(day)window.localStorage.setItem("repwise-day-v1",JSON.stringify(day));else window.localStorage.removeItem("repwise-day-v1");}},[day,loaded]);
   useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-day-history-v1",JSON.stringify(dayHistory));},[dayHistory,loaded]);
   useEffect(()=>{if(loaded&&day?.closedAt)setDayHistory(xs=>xs.some(x=>x.dateKey===day.dateKey)?xs:[...xs,day]);},[loaded,day]);
-  useEffect(()=>{if(loaded)window.localStorage.setItem("repwise-movements-v1",JSON.stringify(movements));
-    window.localStorage.setItem("repwise-appointments-v1",JSON.stringify(appointments));},[movements,loaded]);
+  useEffect(()=>{if(!loaded)return;window.localStorage.setItem("repwise-movements-v1",JSON.stringify(movements));window.localStorage.setItem("repwise-appointments-v1",JSON.stringify(appointments));},[movements,appointments,loaded]);
   useEffect(()=>{
     if(!loaded)return;
     const snapshot={registers,sessionTypes,guests,sales,day,dayHistory,movements,appointments,invoiceRequired};
@@ -361,7 +360,7 @@ export default function Home() {
     const clean = guestName.trim();
     if (!clean) { setGuestError("A vendég neve kötelező."); return; }
     const data = { name: clean, phone: guestPhone.trim(), email: guestEmail.trim(), address: guestAddress.trim() };
-    if (editingGuestId) setGuests((items) => items.map((item) => item.id === editingGuestId ? { ...item, ...data } : item));
+    if (editingGuestId) { setGuests((items) => items.map((item) => item.id === editingGuestId ? { ...item, ...data } : item)); setAppointments((items) => items.map((item) => item.guestId === editingGuestId ? { ...item, guestName: clean } : item)); }
     else setGuests((items) => [...items, { id: crypto.randomUUID(), ...data }]);
     closeModal(()=>setGuestEditorOpen(false));
   }

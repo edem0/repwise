@@ -14,14 +14,13 @@ type Sale = { id:string; guestId:string; guestName:string; sessionName:string; p
 type DayRecord = { dateKey:string; openedAt:string; closedAt:string|null; opening:Record<string,number>; closing:Record<string,number>|null };
 type MoneyMovement = { id:string; registerId:string; registerName:string; amount:number; note:string; createdAt:string; dateKey:string };
 const nav = [
-  { label: "Főoldal", icon: LayoutDashboard },
+  { label: "Áttekintés", icon: LayoutDashboard },
   { label: "Napi bevételek", icon: Wallet, children: ["Forgalom", "Előzmények"] },
   { label: "Számlázás", icon: FileText },
-  { label: "Pénzmozgások", icon: ArrowDownLeft },
-  { label: "Zárások", icon: Archive },
+  { label: "Pénzmozgás", icon: ArrowDownLeft },
+  { label: "Riportok", icon: Activity, children: ["Pénzügyek", "Zárások"] },
   { label: "Vendégek", icon: Users },
-  { label: "Riportok", icon: Activity, children: ["Pénzügy"] },
-  { label: "Beállítások", icon: Settings, children: ["Kasszák", "Bérletek", "Számlák"] },
+  { label: "Beállítások", icon: Settings, children: ["Kasszák", "Bérletek", "Számlázási beállítások"] },
 ];
 const colors = [
   { value: "#8bcf65", label: "Zöld" },
@@ -45,7 +44,7 @@ function Pagination({total,page,setPage,size,setSize}:{total:number;page:number;
 }
 
 export default function Home() {
-  const [active, setActive] = useState("Főoldal");
+  const [active, setActive] = useState("Áttekintés");
   const [expanded, setExpanded] = useState<string[]>([]);
   const [saleOpen, setSaleOpen] = useState(false);
   const [sales,setSales]=useState<Sale[]>([]);
@@ -226,7 +225,7 @@ export default function Home() {
   const selectedSales=sales.filter(x=>x.dateKey===trafficDate).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
   const selectedMovements=movements.filter(x=>x.dateKey===trafficDate).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
   const trafficDay=dayHistory.find(x=>x.dateKey===trafficDate)||(day?.dateKey===trafficDate?day:null);
-  const logDays=[...dayHistory].sort((a,b)=>b.dateKey.localeCompare(a.dateKey));
+  const logDays=dayHistory.filter(item=>sales.some(x=>x.dateKey===item.dateKey&&x.price!==0)||movements.some(x=>x.dateKey===item.dateKey&&x.amount!==0)).sort((a,b)=>b.dateKey.localeCompare(a.dateKey));
   const selectedLogDay=selectedLogDate?logDays.find(x=>x.dateKey===selectedLogDate)||null:null;
   const logSales=selectedLogDate?sales.filter(x=>x.dateKey===selectedLogDate):[];
   const logMovements=selectedLogDate?movements.filter(x=>x.dateKey===selectedLogDate):[];
@@ -402,7 +401,7 @@ export default function Home() {
           <div className="top-actions"><button className="date-chip"><CalendarDays size={16} />2026. november 30.</button><button className="icon-button notification-button" aria-label="Értesítések"><Bell size={18} /><i /></button><button className="primary-button" onClick={() => {if(!isDayOpen){setSaleDayWarning(true);return;}setSaleError("");setSaleOpen(true);}}><Plus size={18} />Értékesítés</button></div>
         </header>
 
-        {active === "Pénzügy" ? (<div className="page-content settings-page report-page">
+        {active === "Pénzügyek" ? (<div className="page-content settings-page report-page">
           <div className="page-heading"><div><div className="eyebrow">KIMUTATÁSOK</div><h1>Pénzügyi riport</h1><p className="muted">Forgalom, kasszánkénti bevételek és vendégegyenlegek egy helyen.</p></div></div>
           <div className="report-filter-card"><label className="traffic-date-label">Kezdő dátum<input type="date" className="text-field" value={reportStart} max={reportEnd} onChange={e=>setReportStart(e.target.value)}/></label><label className="traffic-date-label">Záró dátum<input type="date" className="text-field" value={reportEnd} min={reportStart} onChange={e=>setReportEnd(e.target.value)}/></label><div className="report-period-label"><CalendarDays size={17}/><span>{new Date(reportStart+"T12:00:00").toLocaleDateString("hu-HU")} – {new Date(reportEnd+"T12:00:00").toLocaleDateString("hu-HU")}</span></div></div>
           <div className="report-kpis">
@@ -424,8 +423,8 @@ export default function Home() {
           <section className="traffic-summary"><div className="section-heading"><div><h2>Értékesítések</h2><p className="muted">{selectedSales.length} tranzakció · legújabb elöl</p></div></div>
           {selectedSales.length?(<><div className="table-scroll"><table className="traffic-table"><thead><tr><th>Időpont</th><th>Vendég</th><th>Alkalomtípus</th><th>Kassza</th><th>Összeg</th><th>Számlázás</th></tr></thead><tbody>{selectedSales.slice((historySalesPage-1)*pageSize,historySalesPage*pageSize).map(x=><tr key={x.id}><td>{new Date(x.createdAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</td><td><strong>{x.guestName}</strong></td><td>{x.sessionName}</td><td><span className="traffic-register"><i style={{background:x.paymentMethod==="balance"?"#92999b":x.registerColor||"#8d9aa2"}}/>{salePaymentLabel(x)}</span></td><td><strong>{money.format(x.price)}</strong></td><td>{x.invoicingRequired===false?"-":<span className={x.invoiced?"invoice-pill invoiced":"invoice-pill pending"}>{x.invoiced?"Számlázva":"Számlázatlan"}</span>}</td></tr>)}</tbody></table></div><Pagination total={selectedSales.length} page={trafficSalesPage} setPage={setTrafficSalesPage} size={pageSize} setSize={setPageSize}/></>):<div className="empty-sales"><div className="empty-sales-icon"><FileText size={20}/></div><span>A kiválasztott napon nem történt értékesítés.</span></div>}</section>
         </div>
-        ) : active === "Pénzmozgások" ? (<div className="page-content settings-page movement-page">
-          <div className="page-heading"><div><div className="eyebrow">KASSZAMŰVELETEK</div><h1>Pénzmozgások</h1><p className="muted">Befizetések és kasszából történő kivétek.</p></div><button className="primary-button" onClick={()=>startMovement()} disabled={!isDayOpen}><Plus size={18}/>Új pénzmozgás</button></div>
+        ) : active === "Pénzmozgás" ? (<div className="page-content settings-page movement-page">
+          <div className="page-heading"><div><div className="eyebrow">KASSZAMŰVELETEK</div><h1>Pénzmozgás</h1><p className="muted">Befizetések és kasszából történő kivétek.</p></div><button className="primary-button" onClick={()=>startMovement()} disabled={!isDayOpen}><Plus size={18}/>Új pénzmozgás</button></div>
           <div className="traffic-toolbar"><label className="traffic-date-label">Vizsgált nap<input type="date" className="text-field" value={trafficDate} onChange={e=>setTrafficDate(e.target.value)}/></label><div className="traffic-total"><span>Napi nettó pénzmozgás</span><strong>{money.format(selectedMovements.reduce((a,x)=>a+x.amount,0))}</strong></div></div>
           {!isDayOpen&&trafficDate===todayKey&&<div className="register-info"><div className="register-info-icon"><Clock3 size={19}/></div><p>Új pénzmozgás csak nyitott napon rögzíthető.</p></div>}
           {selectedMovements.length?<div className="movement-table-card"><div className="movement-table-heading"><div><h2>Rögzített pénzmozgások</h2><p className="muted">{selectedMovements.length} tétel · időrendi sorrendben</p></div><strong>{money.format(selectedMovements.reduce((a,x)=>a+x.amount,0))}</strong></div><div className="table-scroll"><table className="traffic-table movement-table"><thead><tr><th>Időpont</th><th>Kassza</th><th>Típus</th><th>Megjegyzés</th><th>Összeg</th><th>Művelet</th></tr></thead><tbody>{selectedMovements.slice((historyMovementsPage-1)*pageSize,historyMovementsPage*pageSize).map(x=><tr key={x.id}><td>{new Date(x.createdAt).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</td><td><span className="traffic-register"><i style={{background:registers.find(r=>r.id===x.registerId)?.color||"#8d9aa2"}}/>{x.registerName}</span></td><td><span className={x.amount>0?"movement-type-in":"movement-type-out"}>{x.amount>0?"Befizetés":"Kivét"}</span></td><td>{x.note}</td><td className={x.amount>0?"positive-money":"negative-money"}>{money.format(x.amount)}</td><td>{isDayOpen&&trafficDate===todayKey?<div className="history-actions"><button type="button" className="history-edit" onClick={()=>startMovement(x)} title="Szerkesztés" aria-label="Pénzmozgás szerkesztése"><Pencil size={17}/></button><button type="button" className="history-delete" onClick={()=>removeMovement(x.id)} title="Törlés" aria-label="Pénzmozgás törlése"><Trash2 size={17}/></button></div>:"Csak olvasható"}</td></tr>)}</tbody></table></div></div>:<div className="empty-sales movement-empty"><div className="empty-sales-icon"><ArrowDownLeft size={20}/></div><strong>Nincs rögzített pénzmozgás</strong><span>A kiválasztott napon még nem történt befizetés vagy kivét.</span></div>}
@@ -497,7 +496,7 @@ export default function Home() {
             </details>
             <footer className="page-footer"><span>Repwise <span className="footer-separator">·</span> Személyes forgalomkezelő</span><span>Egyszerűen. Átláthatóan.</span></footer>
           </div>
-         ) : active === "Számlák" ? (<div className="page-content settings-page"><div className="page-heading"><div><div className="eyebrow">BEÁLLÍTÁSOK</div><h1>Számlák</h1><p className="muted">Állítsd be, hogy minden értékesített alkalomhoz kötelező legyen-e számla.</p></div></div><section className="invoice-setting-card"><div className="invoice-setting-copy"><div className="invoice-setting-icon"><FileText size={21}/></div><div><h2>Minden alkalom kötelezően számlázandó</h2><p className="muted">{invoiceRequired?"Bekapcsolva: a számlázatlan alkalmak megjelennek a Számlázás menüben, és a nap lezárásához rendezni kell őket.":"Kikapcsolva: az új értékesítések nem kerülnek a Számlázás menübe, és számla nélkül is lezárható a nap."}</p></div></div><button type="button" role="switch" aria-checked={invoiceRequired} className={invoiceRequired?"setting-switch is-on":"setting-switch"} onClick={()=>setInvoiceRequired(v=>!v)}><span/></button></section><div className="register-info"><div className="register-info-icon"><CircleHelp size={19}/></div><p>A beállítás az új értékesítésekre érvényes. A korábban rögzített alkalmak megőrzik az akkori számlázási szabályt.</p></div></div>) : active === "Kasszák" ? (
+         ) : active === "Számlázási beállítások" ? (<div className="page-content settings-page"><div className="page-heading"><div><div className="eyebrow">BEÁLLÍTÁSOK</div><h1>Számlázás</h1><p className="muted">Állítsd be, hogy minden értékesített alkalomhoz kötelező legyen-e számla.</p></div></div><section className="invoice-setting-card"><div className="invoice-setting-copy"><div className="invoice-setting-icon"><FileText size={21}/></div><div><h2>Minden alkalom kötelezően számlázandó</h2><p className="muted">{invoiceRequired?"Bekapcsolva: a számlázatlan alkalmak megjelennek a Számlázás menüben, és a nap lezárásához rendezni kell őket.":"Kikapcsolva: az új értékesítések nem kerülnek a Számlázás menübe, és számla nélkül is lezárható a nap."}</p></div></div><button type="button" role="switch" aria-checked={invoiceRequired} className={invoiceRequired?"setting-switch is-on":"setting-switch"} onClick={()=>setInvoiceRequired(v=>!v)}><span/></button></section><div className="register-info"><div className="register-info-icon"><CircleHelp size={19}/></div><p>A beállítás az új értékesítésekre érvényes. A korábban rögzített alkalmak megőrzik az akkori számlázási szabályt.</p></div></div>) : active === "Kasszák" ? (
           <div className="page-content settings-page">
             <div className="page-heading"><div><div className="eyebrow">BEÁLLÍTÁSOK</div><h1>Kasszák</h1><p className="muted">Kezeld a kasszáidat és azok megjelenését.</p></div><button className="primary-button" onClick={openCreate}><Plus size={18} />Új kassza</button></div>
             <div className="register-info"><div className="register-info-icon"><Palette size={19} /></div><p>Minden kasszához saját színt választhatsz. Az inaktivált kasszák a korábbi adatokban továbbra is láthatók maradnak.</p></div>

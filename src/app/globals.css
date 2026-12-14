@@ -898,3 +898,28 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
   .action-success-backdrop.is-exiting,
   .action-success-backdrop.is-exiting .action-success-card{animation:none!important}
 }
+
+
+/* Napi nullázás: veszélyt jelző megerősítő ablak */
+.reset-confirm-modal{
+  display:grid;
+  grid-template-columns:52px minmax(0,1fr);
+  align-items:start;
+  gap:17px;
+  width:min(100%,560px);
+  padding:30px;
+}
+.reset-confirm-modal h2{color:#7f2926;font-size:23px;line-height:1.25}
+.reset-confirm-modal p{margin-top:10px;color:#68756d;font-size:14px;line-height:1.7}
+.reset-confirm-modal p strong{display:block;margin-top:8px;color:#b63832}
+.reset-warning-icon{width:52px;height:52px;border-radius:15px;background:#fff0ee!important;color:#c43d36!important}
+.reset-warning-icon svg{stroke:#c43d36}
+.reset-confirm-modal .modal-actions{grid-column:1/-1;justify-content:flex-end;margin-top:8px;padding-top:18px;border-top:1px solid #f1e5e3}
+.reset-confirm-modal .confirm-delete-button{min-width:120px;background:#c83e38}
+.reset-confirm-modal .confirm-delete-button:hover{background:#a92f2a}
+@media(max-width:600px){
+  .reset-confirm-modal{grid-template-columns:44px minmax(0,1fr);gap:13px;padding:23px 19px}
+  .reset-warning-icon{width:44px;height:44px}
+  .reset-confirm-modal h2{font-size:20px}
+  .reset-confirm-modal p{font-size:13px}
+}

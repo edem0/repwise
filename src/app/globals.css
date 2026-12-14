@@ -731,3 +731,42 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
   .dashboard-day-card.is-closed:hover{background:#ffe9e6;border-color:#e8aaa5}
   .dashboard-day-card.is-overdue:hover{background:#ffebcf;border-color:#e4aa68}
 }
+
+
+/* Tágasabb, prémium napnyitási / napzárási visszajelző ablak */
+.action-success-card{
+  width:min(100%,560px);
+  min-height:330px;
+  padding:48px 48px 42px;
+  border-radius:28px;
+  border-color:#e2ebdf;
+  box-shadow:0 30px 100px rgba(10,35,18,.28),0 6px 22px rgba(10,35,18,.09);
+}
+.action-success-lock{
+  width:124px;
+  height:124px;
+  margin:0 0 17px;
+}
+.action-success-card h3{
+  margin-top:10px;
+  font-size:27px;
+  letter-spacing:-.65px;
+}
+.action-success-card p{
+  max-width:390px;
+  margin-top:12px;
+  font-size:15px;
+  line-height:1.65;
+}
+@media(max-width:600px){
+  .action-success-backdrop{padding:18px}
+  .action-success-card{
+    width:100%;
+    min-height:290px;
+    padding:38px 25px 34px;
+    border-radius:23px;
+  }
+  .action-success-lock{width:112px;height:112px;margin-bottom:14px}
+  .action-success-card h3{font-size:23px}
+  .action-success-card p{font-size:14px}
+}

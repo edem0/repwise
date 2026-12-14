@@ -613,3 +613,16 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 @keyframes lock-shackle-close{0%{transform:rotate(-68deg) translate(-3px,-2px)}35%{transform:rotate(13deg)}62%{transform:rotate(-5deg)}82%{transform:rotate(3deg)}100%{transform:rotate(0)}}
 @keyframes lock-keyhole-in{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.action-success-backdrop,.action-success-card,.action-success-lock *{animation:none!important}.action-success-lock .lock-aura{opacity:.5}.action-success-lock .lock-ripple{opacity:0}.action-success-lock.open .lock-shackle{transform:rotate(-68deg) translate(-3px,-2px)}.action-success-lock.close .lock-shackle{transform:none}}
+
+
+/* Beállítások – biztonságos napi visszaállítás */
+.operations-card{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 26px;background:#fff;border:1px solid #e8ece8;border-radius:17px;box-shadow:0 5px 18px #193c2408}
+.operations-card-copy{display:flex;align-items:flex-start;gap:16px;min-width:0}
+.operations-card-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:13px;background:#fff0ef;color:#c94c48}
+.operations-card-copy h2{margin:1px 0 7px;color:#294532;font-size:16px;font-weight:800}
+.operations-card-copy p{max-width:660px;margin:0;font-size:13px;line-height:1.65}
+.operations-reset-button{min-height:44px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 17px;border:1px solid #c94340;border-radius:10px;background:#cf4845;color:#fff;font-size:13px;font-weight:750;cursor:pointer;box-shadow:0 4px 10px #c9434025;transition:background .16s,transform .16s,box-shadow .16s}
+.operations-reset-button:hover{background:#b93633;transform:translateY(-1px);box-shadow:0 7px 15px #c9434035}
+.operations-reset-button:active{transform:translateY(0)}
+.operations-reset-button:focus-visible{outline:3px solid #e9a6a3;outline-offset:3px}
+@media(max-width:700px){.operations-card{align-items:stretch;flex-direction:column;padding:19px;gap:18px}.operations-reset-button{width:100%}}

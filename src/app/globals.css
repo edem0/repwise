@@ -596,22 +596,20 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 @media(max-width:760px){.guest-overview-row{grid-template-columns:minmax(0,1fr);gap:12px;margin:20px 0 28px}.guest-overview-row .guest-balance-tile{min-height:105px}}
 
 
-/* Egységes siker-visszajelzés a pénztári műveletekhez */
-.action-success-backdrop{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:20px;background:#10271942;backdrop-filter:blur(3px);animation:action-success-backdrop-in .18s ease both}
-.action-success-card{width:min(100%,390px);min-height:235px;padding:34px 28px 30px;border:1px solid #e6eee3;border-radius:22px;background:#fff;box-shadow:0 22px 70px #10271930;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;animation:action-success-card-in .28s cubic-bezier(.2,.8,.2,1) both}
-.action-success-card h3{margin:0;color:#294a32;font-size:21px;font-weight:800;letter-spacing:-.02em}
-.action-success-card p{margin:9px 0 0;color:#829087;font-size:13px;line-height:1.55}
-.action-success-mark{width:76px;height:76px;margin:0 0 19px;filter:drop-shadow(0 7px 14px #4f9b3920)}
-.action-success-mark svg{display:block;width:100%;height:100%;overflow:visible}
-.action-success-lock{width:82px;height:82px;margin:0 0 16px;color:#4e9635;filter:drop-shadow(0 7px 12px #4f9b3920)}
+/* Látványos, irányhelyes napnyitás / napzárás lakatanimáció */
+.action-success-lock{width:104px;height:104px;margin:0 0 13px;color:#4e9635;filter:drop-shadow(0 10px 18px #4f9b3930);isolation:isolate}
 .action-success-lock svg{display:block;width:100%;height:100%;overflow:visible}
-.action-success-lock .lock-body{fill:#eff8e9;stroke:#72b94d;stroke-width:2.5;transform-origin:32px 42px;animation:lock-body-pop .48s ease both}
-.action-success-lock .lock-shackle{fill:none;stroke:#4e9635;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:22% 100%}
-.action-success-lock.open .lock-shackle{animation:lock-open .62s cubic-bezier(.2,.8,.2,1) both}
-.action-success-lock.close .lock-shackle{transform:rotate(-38deg) translate(-3px,-4px);animation:lock-close .62s cubic-bezier(.2,.8,.2,1) both}
-@keyframes action-success-backdrop-in{from{opacity:0}to{opacity:1}}
-@keyframes action-success-card-in{from{opacity:0;transform:translateY(9px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes lock-open{0%{transform:rotate(0) translate(0,0)}45%{transform:rotate(-48deg) translate(-5px,-5px)}100%{transform:rotate(-38deg) translate(-3px,-4px)}}
-@keyframes lock-close{0%{transform:rotate(-38deg) translate(-3px,-4px)}55%{transform:rotate(8deg) translate(1px,1px)}100%{transform:rotate(0) translate(0,0)}}
-@keyframes lock-body-pop{0%{transform:scale(.88)}65%{transform:scale(1.05)}100%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.action-success-backdrop,.action-success-card,.action-success-lock .lock-body,.action-success-lock .lock-shackle{animation:none!important}}
+.action-success-lock .lock-aura{opacity:0;transform-origin:40px 39px;animation:lock-aura-in .9s ease-out both}
+.action-success-lock .lock-ripple{fill:none;stroke:#85c95e;stroke-width:1.6;opacity:0;transform-origin:40px 39px;animation:lock-ripple .85s ease-out both}
+.action-success-lock .lock-body{stroke:#438b34;stroke-width:1.5;transform-origin:40px 52px;animation:lock-body-arrive .58s cubic-bezier(.2,.9,.25,1.2) both}
+.action-success-lock .lock-shackle{fill:none;stroke:#367d31;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;transform-box:view-box;transform-origin:27px 37px;filter:drop-shadow(0 2px 1px #245e3028)}
+.action-success-lock.open .lock-shackle{animation:lock-shackle-open .82s cubic-bezier(.2,.85,.2,1) .12s both}
+.action-success-lock.close .lock-shackle{animation:lock-shackle-close .82s cubic-bezier(.2,.85,.2,1) .12s both}
+.action-success-lock .lock-keyhole,.action-success-lock .lock-keyhole-stem{fill:#286c2e;stroke:#286c2e;stroke-width:3;stroke-linecap:round;transform-origin:40px 52px;animation:lock-keyhole-in .35s ease .35s both}
+@keyframes lock-aura-in{0%{opacity:0;transform:scale(.45)}45%{opacity:1}100%{opacity:.55;transform:scale(1.15)}}
+@keyframes lock-ripple{0%{opacity:0;transform:scale(.55)}25%{opacity:.8}100%{opacity:0;transform:scale(1.28)}}
+@keyframes lock-body-arrive{0%{opacity:0;transform:translateY(9px) scale(.78)}65%{opacity:1;transform:translateY(-2px) scale(1.07)}100%{transform:translateY(0) scale(1)}}
+@keyframes lock-shackle-open{0%{transform:rotate(0)}18%{transform:rotate(12deg)}48%{transform:rotate(-72deg) translate(-3px,-2px)}70%{transform:rotate(-62deg) translate(-2px,-1px)}100%{transform:rotate(-68deg) translate(-3px,-2px)}}
+@keyframes lock-shackle-close{0%{transform:rotate(-68deg) translate(-3px,-2px)}35%{transform:rotate(13deg)}62%{transform:rotate(-5deg)}82%{transform:rotate(3deg)}100%{transform:rotate(0)}}
+@keyframes lock-keyhole-in{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.action-success-backdrop,.action-success-card,.action-success-lock *{animation:none!important}.action-success-lock .lock-aura{opacity:.5}.action-success-lock .lock-ripple{opacity:0}.action-success-lock.open .lock-shackle{transform:rotate(-68deg) translate(-3px,-2px)}.action-success-lock.close .lock-shackle{transform:none}}

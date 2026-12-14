@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import {
   Activity, Archive, Ban, ArrowDownLeft, Bell, CalendarDays, ChevronDown, ChevronRight,
   CircleHelp, Clock3, FileText, LayoutDashboard, Menu, Plus, Settings, Users, Bold, Italic, Underline,
-  Wallet, X, Pencil, Power, Check, Palette, Search, Trash2, History, ArrowLeft, ChevronLeft, ChevronsLeft, ChevronsRight,
+  Wallet, X, Pencil, Power, Check, Palette, Search, Trash2, History, ArrowLeft, ChevronLeft, ChevronsLeft, ChevronsRight, RotateCcw,
 } from "lucide-react";
 
 type CashRegister = { id: string; name: string; color: string; active: boolean; invoicingRequired?: boolean };
@@ -22,7 +22,7 @@ const nav = [
   { label: "Pénzmozgás", icon: ArrowDownLeft },
   { label: "Riportok", icon: Activity, children: ["Pénzügyek", "Zárások"] },
   { label: "Vendégek", icon: Users },
-  { label: "Beállítások", icon: Settings, children: ["Kasszák", "Bérletek", "Számlázási beállítások"] },
+  { label: "Beállítások", icon: Settings, children: ["Kasszák", "Bérletek", "Számlázási beállítások", "Műveletek"] },
 ];
 const colors = [
   { value: "#8bcf65", label: "Zöld" },
@@ -551,7 +551,18 @@ export default function Home() {
             </details>
             <footer className="page-footer"><span>Repwise <span className="footer-separator">·</span> Személyes forgalomkezelő</span><span>Egyszerűen. Átláthatóan.</span></footer>
           </div>
-         ) : active === "Számlázási beállítások" ? (<div className="page-content settings-page"><div className="page-heading"><div><div className="eyebrow">BEÁLLÍTÁSOK</div><h1>Számlázás</h1><p className="muted">Állítsd be, hogy minden értékesített alkalomhoz kötelező legyen-e számla.</p></div></div><section className="invoice-setting-card"><div className="invoice-setting-copy"><div className="invoice-setting-icon"><FileText size={21}/></div><div><h2>Minden alkalom kötelezően számlázandó</h2><p className="muted">{invoiceRequired?"Bekapcsolva: a számlázatlan alkalmak megjelennek a Számlázás menüben, és a nap lezárásához rendezni kell őket.":"Kikapcsolva: az új értékesítések nem kerülnek a Számlázás menübe, és számla nélkül is lezárható a nap."}</p></div></div><button type="button" role="switch" aria-checked={invoiceRequired} className={invoiceRequired?"setting-switch is-on":"setting-switch"} onClick={()=>setInvoiceRequired(v=>!v)}><span/></button></section><div className="register-info"><div className="register-info-icon"><CircleHelp size={19}/></div><p>A beállítás az új értékesítésekre érvényes. A korábban rögzített alkalmak megőrzik az akkori számlázási szabályt.</p></div></div>) : active === "Kasszák" ? (
+         ) : active === "Számlázási beállítások" ? (<div className="page-content settings-page"><div className="page-heading"><div><div className="eyebrow">BEÁLLÍTÁSOK</div><h1>Számlázás</h1><p className="muted">Állítsd be, hogy minden értékesített alkalomhoz kötelező legyen-e számla.</p></div></div><section className="invoice-setting-card"><div className="invoice-setting-copy"><div className="invoice-setting-icon"><FileText size={21}/></div><div><h2>Minden alkalom kötelezően számlázandó</h2><p className="muted">{invoiceRequired?"Bekapcsolva: a számlázatlan alkalmak megjelennek a Számlázás menüben, és a nap lezárásához rendezni kell őket.":"Kikapcsolva: az új értékesítések nem kerülnek a Számlázás menübe, és számla nélkül is lezárható a nap."}</p></div></div><button type="button" role="switch" aria-checked={invoiceRequired} className={invoiceRequired?"setting-switch is-on":"setting-switch"} onClick={()=>setInvoiceRequired(v=>!v)}><span/></button></section><div className="register-info"><div className="register-info-icon"><CircleHelp size={19}/></div><p>A beállítás az új értékesítésekre érvényes. A korábban rögzített alkalmak megőrzik az akkori számlázási szabályt.</p></div></div> ) : active === "Műveletek" ? (
+          <div className="page-content settings-page">
+            <div className="page-heading"><div><div className="eyebrow">BEÁLLÍTÁSOK</div><h1>Műveletek</h1><p className="muted">Karbantartási és tesztelési műveletek a napi működéshez.</p></div></div>
+            <section className="operations-card">
+              <div className="operations-card-copy">
+                <div className="operations-card-icon"><RotateCcw size={21}/></div>
+                <div><h2>Mai nap visszaállítása</h2><p className="muted">A mai napot visszaállítja „Zárva” állapotba, így újra megnyithatod. A tranzakciók, pénzmozgások és korábbi naplóbejegyzések nem törlődnek.</p></div>
+              </div>
+              <button type="button" className="operations-reset-button" onClick={()=>{if(window.confirm("Biztosan visszaállítod a mai nap állapotát? A tranzakciók és pénzmozgások megmaradnak.")){setDay(null);setDayAmounts({});setActionSuccess(null);setToast("A mai nap visszaállítva. Újra megnyithatod.");}}}><RotateCcw size={17}/>Mai nap visszaállítása</button>
+            </section>
+          </div>
+) : active === "Kasszák" ? (
           <div className="page-content settings-page">
             <div className="page-heading"><div><div className="eyebrow">BEÁLLÍTÁSOK</div><h1>Kasszák</h1><p className="muted">Kezeld a kasszáidat és azok megjelenését.</p></div><button className="primary-button" onClick={openCreate}><Plus size={18} />Új kassza</button></div>
             <div className="register-info"><div className="register-info-icon"><Palette size={19} /></div><p>Minden kasszához saját színt választhatsz. Az inaktivált kasszák a korábbi adatokban továbbra is láthatók maradnak.</p></div>

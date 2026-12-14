@@ -676,3 +676,58 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 @media(prefers-reduced-motion:reduce){
   .action-success-backdrop,.action-success-card{animation:none!important}
 }
+
+
+/* Napi állapotcsempe – egyértelmű színkódok */
+.dashboard-day-card.is-open{
+  border-color:#a9d8b2;
+  background:linear-gradient(115deg,#f0faf1 0%,#e5f5e8 100%);
+  color:#246b3c;
+  box-shadow:0 5px 18px #2c9b4b12;
+}
+.dashboard-day-card.is-open .dashboard-day-icon{
+  background:#d3efd9;
+  color:#258047;
+}
+.dashboard-day-card.is-open .dashboard-day-copy strong,
+.dashboard-day-card.is-open .dashboard-day-copy em,
+.dashboard-day-card.is-open>svg{color:#287644}
+.dashboard-day-card.is-closed{
+  border-color:#f0c6c3;
+  background:linear-gradient(115deg,#fff8f7 0%,#fff0ee 100%);
+  color:#a63d39;
+}
+.dashboard-day-card.is-closed .dashboard-day-icon{
+  background:#fbe0dd;
+  color:#c34843;
+}
+.dashboard-day-card.is-closed .dashboard-day-copy strong,
+.dashboard-day-card.is-closed .dashboard-day-copy em,
+.dashboard-day-card.is-closed>svg{color:#b4433e}
+.dashboard-day-card.is-overdue{
+  border-color:#edb878;
+  background:linear-gradient(115deg,#fffaf1 0%,#fff0d9 100%);
+  color:#9b5b16;
+}
+.dashboard-day-card.is-overdue .dashboard-day-icon{
+  background:#ffe3bd;
+  color:#c47720;
+}
+.dashboard-day-card.is-overdue .dashboard-day-copy strong,
+.dashboard-day-card.is-overdue .dashboard-day-copy em,
+.dashboard-day-card.is-overdue>svg{color:#a86219}
+
+/* Záráskor a lakat teljes grafikája piros árnyalatot kap */
+.action-success-lock.close{color:#c94743;filter:drop-shadow(0 10px 18px #c9474340)}
+.action-success-lock.close .lock-aura{filter:hue-rotate(125deg) saturate(1.7)}
+.action-success-lock.close .lock-ripple{stroke:#e16a63}
+.action-success-lock.close .lock-shackle{stroke:#a93431}
+.action-success-lock.close .lock-body{fill:#d95750;stroke:#ad3935}
+.action-success-lock.close .lock-keyhole,
+.action-success-lock.close .lock-keyhole-stem{fill:#8f2928;stroke:#8f2928}
+.action-success-lock.close .lock-shackle{animation-name:lock-shackle-close}
+@media(hover:hover){
+  .dashboard-day-card.is-open:hover{background:#e2f4e5;border-color:#8bc99a}
+  .dashboard-day-card.is-closed:hover{background:#ffe9e6;border-color:#e8aaa5}
+  .dashboard-day-card.is-overdue:hover{background:#ffebcf;border-color:#e4aa68}
+}

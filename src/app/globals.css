@@ -872,3 +872,29 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
   .register-modal .modal-actions{gap:9px;flex-wrap:wrap}
   .register-modal .modal-actions button{flex:1}
 }
+
+
+/* A siker-visszajelző ablakok finom fade-out animációja */
+.action-success-backdrop,
+.action-success-card{
+  will-change:opacity,transform;
+}
+.action-success-backdrop.is-exiting{
+  animation:action-success-backdrop-out .28s ease-in both;
+  pointer-events:none;
+}
+.action-success-backdrop.is-exiting .action-success-card{
+  animation:action-success-card-out .28s ease-in both;
+}
+@keyframes action-success-backdrop-out{
+  from{opacity:1}
+  to{opacity:0}
+}
+@keyframes action-success-card-out{
+  from{opacity:1;transform:translateY(0) scale(1)}
+  to{opacity:0;transform:translateY(8px) scale(.97)}
+}
+@media(prefers-reduced-motion:reduce){
+  .action-success-backdrop.is-exiting,
+  .action-success-backdrop.is-exiting .action-success-card{animation:none!important}
+}

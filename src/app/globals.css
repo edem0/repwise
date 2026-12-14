@@ -923,3 +923,60 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
   .reset-confirm-modal h2{font-size:20px}
   .reset-confirm-modal p{font-size:13px}
 }
+
+
+/* Áttekintés: kasszaforgalom és utolsó tranzakciók egymás mellett */
+.dashboard-traffic-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,2fr);
+  gap:18px;
+  align-items:stretch;
+  margin-bottom:20px;
+}
+.dashboard-traffic-row>.dashboard-section{min-width:0;margin:0;height:100%}
+.dashboard-traffic-row .dashboard-register-grid{grid-template-columns:1fr}
+.dashboard-traffic-row .dashboard-recent-item{min-width:0}
+.dashboard-traffic-row .dashboard-recent-item>div{flex:1}
+.dashboard-traffic-row .dashboard-recent-item>b{white-space:nowrap}
+@media(max-width:900px){
+  .dashboard-traffic-row{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+}
+@media(max-width:620px){
+  .dashboard-traffic-row{grid-template-columns:1fr;gap:11px}
+  .dashboard-traffic-row .dashboard-register-grid{grid-template-columns:1fr}
+}
+
+/* Piros kuka animáció a napi nullázás sikeres visszajelzéséhez */
+.action-success-trash{
+  width:124px;
+  height:124px;
+  margin:0 0 17px;
+  display:grid;
+  place-items:center;
+  color:#c83e38;
+  filter:drop-shadow(0 10px 18px #c83e3838);
+  animation:reset-trash-arrive .55s cubic-bezier(.2,.9,.25,1.2) both;
+}
+.action-success-trash svg{
+  overflow:visible;
+  transform-origin:50% 45%;
+  animation:reset-trash-shake .8s ease-in-out .42s both;
+}
+@keyframes reset-trash-arrive{
+  0%{opacity:0;transform:translateY(15px) scale(.55) rotate(-12deg)}
+  65%{opacity:1;transform:translateY(-3px) scale(1.09) rotate(3deg)}
+  100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+}
+@keyframes reset-trash-shake{
+  0%,100%{transform:rotate(0)}
+  18%{transform:rotate(-9deg)}
+  36%{transform:rotate(8deg)}
+  54%{transform:rotate(-5deg)}
+  72%{transform:rotate(3deg)}
+}
+@media(max-width:600px){
+  .action-success-trash{width:112px;height:112px;margin-bottom:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .action-success-trash,.action-success-trash svg{animation:none!important}
+}

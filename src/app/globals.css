@@ -626,3 +626,53 @@ button:not(:disabled):active{transform:translateY(1px) scale(.99)}
 .operations-reset-button:active{transform:translateY(0)}
 .operations-reset-button:focus-visible{outline:3px solid #e9a6a3;outline-offset:3px}
 @media(max-width:700px){.operations-card{align-items:stretch;flex-direction:column;padding:19px;gap:18px}.operations-reset-button{width:100%}}
+
+
+/* Napnyitás és napzárás siker-visszajelzésének látható overlaye */
+.action-success-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:rgba(13,29,19,.48);
+  backdrop-filter:blur(7px);
+  -webkit-backdrop-filter:blur(7px);
+  animation:action-success-backdrop-in .22s ease both;
+}
+.action-success-card{
+  width:min(100%,390px);
+  min-height:250px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:34px 28px 30px;
+  border:1px solid #e6eee3;
+  border-radius:24px;
+  background:linear-gradient(160deg,#fff 0%,#f8fcf5 100%);
+  box-shadow:0 24px 80px rgba(10,35,18,.24),0 4px 16px rgba(10,35,18,.08);
+  text-align:center;
+  animation:action-success-card-in .42s cubic-bezier(.18,.85,.25,1.15) both;
+}
+.action-success-card h3{
+  margin:8px 0 0;
+  color:#23452e;
+  font-size:22px;
+  line-height:1.2;
+  font-weight:850;
+  letter-spacing:-.45px;
+}
+.action-success-card p{
+  margin:9px 0 0;
+  color:#718075;
+  font-size:13px;
+  line-height:1.55;
+}
+@keyframes action-success-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes action-success-card-in{0%{opacity:0;transform:translateY(22px) scale(.88)}65%{opacity:1;transform:translateY(-3px) scale(1.025)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){
+  .action-success-backdrop,.action-success-card{animation:none!important}
+}
